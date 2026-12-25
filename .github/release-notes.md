@@ -5,7 +5,9 @@ The first public version.
 - **On a pillow:** a phone's motion sensor measures the speed and the pauses of real pushes.
 - **English and French**, with no accounts and no trackers.
 
-**To try the lesson right now,** download `be-the-heart.html` below and open it. It works without internet.
+**Try it online:** <https://fantazytv.github.io/be-the-heart/>
+
+**To keep the lesson,** download `be-the-heart.html` below and open it. It works without internet.
 
 To run everything, see [Try it](https://github.com/FantazyTV/be-the-heart#try-it).
 

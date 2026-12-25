@@ -10,7 +10,7 @@
 ![English and French](https://img.shields.io/badge/languages-English%20%7C%20Français-ff963c)
 ![No accounts, no trackers](https://img.shields.io/badge/accounts%20and%20trackers-none-ff963c)
 
-[Try it](#try-it) · [How it works](docs/architecture.md) · [The model](docs/model.md) · [For teachers](docs/teachers.md) · [Development](docs/development.md)
+**[Try it online](https://fantazytv.github.io/be-the-heart/)** · [How it works](docs/architecture.md) · [The model](docs/model.md) · [For teachers](docs/teachers.md) · [Development](docs/development.md)
 
 <img src="docs/images/lesson.webp" width="900" alt="A see-through 3D body lying down. Each press of the SPACE key sends light from the heart along the arteries, and the brain slowly lights up.">
 
@@ -44,6 +44,8 @@ Lay a phone on a firm pillow and push with both hands. The motion sensor finds e
 
 ## Try it
 
+**Online: <https://fantazytv.github.io/be-the-heart/>.** Class rooms and pillow mode work there too.
+
 **With Docker**
 
 ```sh
@@ -70,10 +72,11 @@ To join with real phones, use `docker compose up` or `npm run dev:lan`, and open
 [![Up to 40 phones join with a code and send their presses to a live room on a Cloudflare Worker, which runs one blood-flow model and shows it on the class screen. Alone, the lesson works offline.](docs/diagrams/class-room.png)](docs/architecture.md)
 
 - **One small model of blood flow** runs the lesson, the class server and the tests. It is [one short file](shared/heart.ts).
-- **Phones send only the times of their presses.** The server runs the one heart and allows for slow connections, so bad Wi-Fi does not look like bad CPR.
+- **Phones send only the times of their presses.** The server, or the teacher's browser on GitHub Pages, runs the one heart and allows for slow connections, so bad Wi-Fi does not look like bad CPR.
 - **The light follows real vessels.** Every point of the arteries knows its distance from the heart, measured along the vessels.
+- **It also runs without a server.** On GitHub Pages, the teacher's browser runs the room and phones connect straight to it.
 
-Built with TypeScript, Three.js, and Cloudflare Workers with Durable Objects and WebSockets. No framework.
+Built with TypeScript and Three.js. The server is a Cloudflare Worker with Durable Objects and WebSockets. Without it, phones connect through PeerJS (WebRTC). No framework.
 
 ## What it cannot do
 
@@ -87,7 +90,7 @@ This is a simplified lesson, **not medical training**. In an emergency, call you
 
 ## Does it teach anything?
 
-We built a way to find out. Add `?study` to the lesson's address, and it asks the same three questions before and after. On the website, people can choose to add their answers to a public page, `/evidence`, which anyone can download. It starts empty, and we do not fill it with examples.
+We built a way to find out. Add `?study` to the lesson's address, and it asks the same three questions before and after. At the end you get one line to copy. If you run it with the server, people can also choose to add their answers to a public page, `/evidence`, which anyone can download. It starts empty, and we do not fill it with examples.
 
 _No results yet._
 
@@ -95,16 +98,17 @@ _No results yet._
 
 | | |
 | --- | --- |
-| `npm test` | 73 checks of the model, the class rules, the push detector, the texts and the built files |
+| `npm test` | 84 checks of the model, the class rules, the push detector, the texts and the built files |
 | `npm run smoke` | plays the whole lesson in Chrome, in both languages, on a phone and a big screen |
-| `npm run e2e` | a real server with a teacher and phones: late handovers, lost connections, 40 phones, a server restart, offline use |
+| `npm run e2e` | a real server with a teacher and phones: late handovers, lost connections, 40 phones, a server restart, offline use, and the same class without a server |
 
 ## Privacy
 
 - No accounts, no cookies, no trackers, nothing loaded from other websites.
-- **Class rooms** keep first names or nicknames and press times. A room is deleted after two hours without use, and after 12 hours at most. Only the phone itself gets the key to its seat.
-- **Study answers** are sent only if you click to share them. We store the two sets of answers, the language and the day. No name, no address, no time of day.
-- Network addresses are used to limit how often someone can open rooms or send answers. The app does not store them. Cloudflare, like any host, sees them.
+- **On GitHub Pages,** a class room uses two outside services to connect: PeerJS introduces each phone to the big screen, and Cloudflare's STUN server tells each browser its own internet address. They see network addresses, and PeerJS sees the room code. Neither sees names or presses. The room lives in the teacher's tab and is gone when it closes.
+- **With the server, class rooms** keep first names or nicknames and press times. A room is deleted after two hours without use, and after 12 hours at most. Only the phone itself gets the key to its seat.
+- **With the server, study answers** are sent only if you click to share them. We store the two sets of answers, the language and the day. No name, no address, no time of day.
+- The server uses network addresses to limit how often someone can open rooms or send answers. The app does not store them. Cloudflare, like any host, sees them.
 
 ## Sources
 
@@ -122,6 +126,7 @@ The code is under the [MIT licence](LICENSE). These parts keep their own:
 - [Three.js](https://threejs.org), MIT. It includes the meshoptimizer decoder, MIT.
 - [Instrument Sans](https://github.com/Instrument/instrument-sans), SIL Open Font License 1.1 ([text](assets/InstrumentSans-OFL.txt)).
 - [uqr](https://github.com/unjs/uqr), MIT, draws the QR codes.
+- [PeerJS](https://peerjs.com), MIT, connects phones on the GitHub Pages site.
 - Sounds are made in code. There are no recordings.
 
 ## How it was made

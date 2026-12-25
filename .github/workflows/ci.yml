@@ -48,6 +48,7 @@ jobs:
           - { name: A class all together, run: e2e together }
           - { name: Front page - pillow - results, run: e2e pages }
           - { name: Server rules, run: e2e api }
+          - { name: A class without a server, run: e2e direct }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }

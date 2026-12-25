@@ -130,11 +130,12 @@ const tests = {
     const csv = await (await c.get('/api/evidence.csv')).text();
     assert.ok(!csv.includes('Ann'));
     assert.equal(csv.trim().split('\r\n').length, 2);
+    // The limits count per minute of the clock, and a new minute may start while we send: so more than twice the limit.
     let refused = 0;
-    for (let i = 0; i < 60; i++) if ((await c.post('/api/answers', good)).status === 429) refused++;
-    assert.ok(refused >= 10, `${refused} of 60 refused`);
+    for (let i = 0; i < 100; i++) if ((await c.post('/api/answers', good)).status === 429) refused++;
+    assert.ok(refused >= 10, `${refused} of 100 refused`);
     let rooms = 0;
-    for (let i = 0; i < 14; i++) if ((await c.post('/api/rooms', settings)).status === 429) rooms++;
+    for (let i = 0; i < 24; i++) if ((await c.post('/api/rooms', settings)).status === 429) rooms++;
     assert.ok(rooms >= 4, `${rooms} rooms refused`);
   },
 };

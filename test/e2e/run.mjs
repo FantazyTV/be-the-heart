@@ -7,7 +7,8 @@ import { freemem } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { OUT } from './kit.mjs';
 
-const JOBS = [['relay'], ['together'], ['api'], ['pages', 'front page'], ['pages', 'pillow'], ['pages', 'results']];
+const JOBS = [['relay'], ['together'], ['api'], ['pages', 'front page'], ['pages', 'pillow'], ['pages', 'results'],
+  ['direct', 'no server'], ['direct', 'second tab'], ['direct', 'nothing that']];
 const only = process.argv[2];
 const queue = JOBS.filter((job) => !only || job.some((word) => word.includes(only)));
 let failed = 0;

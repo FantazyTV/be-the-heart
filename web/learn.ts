@@ -6,25 +6,26 @@ import { TEXT, type Lang } from './text.ts';
 import { make, offlineReady } from './lib.ts';
 import type { Answer } from '../shared/study.ts';
 
-const home = make('a', { id: 'home', href: '/' });
+const home = make('a', { id: 'home', href: `${BASE}/` });
 document.body.append(home);
 
 const words = () => TEXT[(document.documentElement.lang as Lang) || 'en'];
 const relabel = () => {
   home.textContent = `\u2190 ${words().home}`;
-  home.href = `/?lang=${document.documentElement.lang}`;
+  home.href = `${BASE}/?lang=${document.documentElement.lang}`;
 };
 relabel();
 new MutationObserver(relabel).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
 // The lesson says "nothing is saved or sent". Here people get a choice at the end, so say that instead.
-document.addEventListener('study', () => {
+// Without a server there is nowhere to send them, and the lesson is right.
+if (SERVER) document.addEventListener('study', () => {
   const note = document.querySelector('#survey h2 + .hint');
   if (note) note.textContent = words().shareNote;
 });
 
 let shared = false;
-document.addEventListener('study-done', (event) => {
+if (SERVER) document.addEventListener('study-done', (event) => {
   const answer = (event as CustomEvent<Answer>).detail;
   const t = words();
   const status = make('p', { role: 'status' });

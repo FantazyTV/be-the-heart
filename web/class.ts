@@ -12,8 +12,9 @@ import {
   DEFAULTS, LENGTHS, TURNS, type ClientMessage, type Handover, type Now, type Results, type ServerMessage, type Settings,
 } from '../shared/protocol.ts';
 import { onBeat } from '../shared/rhythm.ts';
-import { $, MANUAL, clock, keepAwake, language, make, memory, percent, qr, query, seconds, setText, t } from './lib.ts';
+import { $, MANUAL, clock, keepAwake, language, make, memory, percent, qr, query, roomPath, seconds, setText, t } from './lib.ts';
 import { Link } from './link.ts';
+import { closeRoom, openRoom } from './server.ts';           // on GitHub Pages: direct.ts
 import type { Body } from './stage.ts';
 
 type RoomView = Extract<ServerMessage, { t: 'room' }>;
@@ -119,14 +120,12 @@ async function open() {
   setText(button, t.opening);
   sound.start();
   try {
-    const reply = await fetch('/api/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(settings) });
-    if (!reply.ok) throw new Error(reply.status === 429 ? t.openFast : t.openFail);
-    host = await reply.json();
+    host = await openRoom(settings);
     setText($('notice'), '');
     connect();
     showInvite();
   } catch (error) {
-    setText($('notice'), error instanceof Error && error.message === t.openFast ? t.openFast : t.openFail);
+    setText($('notice'), error instanceof Error && error.message === 'fast' ? t.openFast : t.openFail);
   }
   button.disabled = false;
   setText(button, t.openRoom);
@@ -135,6 +134,7 @@ async function open() {
 function leave(notice = '') {
   link?.close();
   link = null;
+  closeRoom();
   memory.set('class', null);
   room = now = results = null;
   setText($('notice'), notice);
@@ -147,11 +147,12 @@ function leave(notice = '') {
 const address = () => (MANUAL && query.get('at')) || location.host;
 
 function showInvite() {
-  setText($('address'), `${address()}/j`);
+  const phonePage = address() + roomPath(null);
+  setText($('address'), phonePage);
   setText($('code'), host.code);
-  setText($('smallCode'), `${address()}/j  ${host.code}`);
-  qr(`${MANUAL ? 'https:' : location.protocol}//${address()}/j/${host.code}`, $('qr'));
-  $('localhost').hidden = MANUAL || !/^(localhost|127\.|\[::1\])/.test(location.hostname);
+  $('smallCode').replaceChildren(make('b', { textContent: host.code }), make('span', { textContent: phonePage }));
+  qr(`${MANUAL ? 'https:' : location.protocol}//${address()}${roomPath(host.code)}`, $('qr'));
+  $('localhost').hidden = MANUAL || !SERVER || !/^(localhost|127\.|\[::1\])/.test(location.hostname);
 }
 
 function showSeats() {

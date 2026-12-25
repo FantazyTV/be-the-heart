@@ -25,6 +25,8 @@ Cardiac arrest is a hard subject for anyone who has lived through one. Tell stud
 | Problem | What to do |
 | --- | --- |
 | No internet in the room | Open the one-file lesson from the [latest release](https://github.com/FantazyTV/be-the-heart/releases/latest). It works from a USB stick. |
+| A phone says it cannot reach the room | Put it on the same Wi-Fi as the big screen. Some school networks keep devices apart: try mobile data, or run the Docker version on a network where devices can see each other. |
+| You closed the class tab by accident | On the GitHub Pages site the room is gone. Open a new one. Reloading the page is fine. |
 | A phone lost its connection | Open the same page again. It gets its seat back. |
 | A silly nickname | Click the name on the big screen to remove it. |
 | Not everyone has a phone | Two students can share one and take turns. |

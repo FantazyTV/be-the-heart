@@ -16,6 +16,12 @@ Each room is one Durable Object, so everyone in a room talks to the same small p
 
 A room is deleted after two hours without use, and after 12 hours at most.
 
+## Without a server
+
+The site on GitHub Pages has no server. `npm run build:pages` swaps `web/server.ts` for `web/direct.ts`: the room then runs in the teacher's browser (`web/desk.ts`) with the same rules, `shared/room.ts`. Each phone gets a direct WebRTC connection to it. PeerJS introduces them and then has nothing more to do.
+
+There is no relay, so a phone must be able to reach the big screen directly. If it cannot, it says so after 15 seconds and suggests the same Wi-Fi or mobile data.
+
 ## The light
 
 Each vertex of the arteries and the brain stores its distance from the heart, measured along the vessels. A press starts a wave of light at the heart, and each point lights up when the wave has travelled that far. So the light really does follow the vessels.

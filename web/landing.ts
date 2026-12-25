@@ -9,7 +9,7 @@ import learnShot from './shots/learn.webp';
 import phoneShot from './shots/phone.webp';
 import darkFile from './stills/dark.webp';
 import litFile from './stills/lit.webp';
-import { $, CALM, TOUCH, lang, language, make, offlineReady, percent, seconds, setText, t } from './lib.ts';
+import { $, CALM, TOUCH, lang, language, make, offlineReady, percent, roomPath, seconds, setText, t } from './lib.ts';
 import type { Body } from './stage.ts';
 
 const PRESSING = 11;                                         // seconds the page presses by itself
@@ -196,7 +196,7 @@ new ResizeObserver(drawPause).observe($('pauseChart'));
 $('join').addEventListener('submit', (event) => {
   event.preventDefault();
   const code = readCode($<HTMLInputElement>('code').value);
-  if (code) location.href = `/j/${code}`;
+  if (code) location.href = roomPath(code);
   else $('codeNote').textContent = t.codeBad;
 });
 

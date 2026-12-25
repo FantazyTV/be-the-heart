@@ -50,6 +50,10 @@ npx wrangler deploy
 
 `wrangler.jsonc` holds all settings. There are no secrets or keys to set.
 
+### GitHub Pages
+
+`npm run build:pages` writes `dist/pages`. Set `BASE=/name` if your repository has another name. Every push to `main` builds and publishes it (`.github/workflows/pages.yml`). In a fork, choose *GitHub Actions* as the source under Settings > Pages first.
+
 ## Options for the lesson
 
 | Key | What it does |

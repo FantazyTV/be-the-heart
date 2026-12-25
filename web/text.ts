@@ -66,10 +66,12 @@ const en = {
   howTitle: 'How it works',
   how1Title: 'One model, three places',
   how1: 'A small program turns the rhythm of the presses into blood flow. Presses add pressure, pressure leaks away, and a heart that gets no time to refill moves less blood. The same file runs in the lesson, on the class server and in our tests.',
+  how1Direct: 'A small program turns the rhythm of the presses into blood flow. Presses add pressure, pressure leaks away, and a heart that gets no time to refill moves less blood. The same file runs in the lesson, on the class screen and in our tests.',
   how2Title: 'Light that follows the vessels',
   how2: 'Every point of the arteries knows how far it is from the heart, measured along the vessels. A press starts a wave of light, and each point lights up when the wave gets there.',
   how3Title: 'A class with one heart',
   how3: 'Phones send only the times of their presses. The server runs one heart for the room and sends what it does to every screen. It allows for slow connections, so a slow network does not look like a bad rhythm.',
+  how3Direct: 'Phones send only the times of their presses, straight to the big screen. It runs one heart for the room and sends what the heart does back to every phone. It allows for slow connections, so a slow network does not look like a bad rhythm.',
 
   limitsTitle: 'What it cannot do',
   limits: [
@@ -87,6 +89,7 @@ const en = {
   proofText: 'We ask three questions before and after the lesson. Every answer we have is public, even if that is none yet.',
   proofGo: 'See the results',
   credits: `Anatomy: from ${link('https://github.com/MervinR07/open-anatomy-3d', 'open-anatomy-3d')}, from BodyParts3D © The Database Center for Life Science, ${link('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}, modified. Three.js, MIT. Instrument Sans, SIL OFL.`,
+  creditsDirect: `Class rooms connect with ${link('https://peerjs.com', 'PeerJS')}, MIT.`,
   made: 'Built with the help of Claude, an AI assistant. No cookies, no accounts, no trackers.',
 
   // --- lesson page, website only ---
@@ -103,6 +106,7 @@ const en = {
   classTitle: 'Class room · Be the Heart',
   setupTitle: 'One heart, one class',
   setupLead: 'Put this page on the big screen. Everyone joins with a phone: no app, no account.',
+  setupDirect: 'This screen runs the class. A public service, PeerJS, only introduces the phones to it: names and presses go straight from the phone to this screen. The same Wi-Fi for everyone works best.',
   modeLabel: 'How do you want to play?',
   modeRelay: 'Relay',
   modeRelayText: 'One phone is the heart. After each turn, the next one takes over without stopping.',
@@ -165,6 +169,7 @@ const en = {
   // --- phone ---
   phoneTitle: 'Join · Be the Heart',
   phoneCode: 'Type the code on the big screen',
+  phoneLooking: 'Looking for the room',
   phoneName: 'Your first name',
   phoneNameNote: 'Or leave it empty, and be an animal. Names are gone when the room closes.',
   phoneJoin: 'Join',
@@ -200,7 +205,9 @@ const en = {
     key: 'This room did not recognise you.',
     taken: 'You opened this room in another tab.',
     fast: 'Too many tries. Wait a minute.',
+    blocked: 'This phone cannot reach the room.',
   },
+  phoneBlocked: 'Use the same Wi-Fi as the big screen. If you already do, try mobile data.',
   phoneRetry: 'Try again',
   inputLabel: 'How will you press?',
   inputTap: 'Tap the screen',
@@ -322,10 +329,12 @@ const fr: Text = {
   howTitle: 'Comment ça marche',
   how1Title: 'Un modèle, trois endroits',
   how1: 'Un petit programme transforme le rythme des compressions en débit sanguin. Chaque compression ajoute de la pression, la pression se perd, et un cœur qui n\u2019a pas le temps de se remplir envoie moins de sang. Le même fichier sert à la leçon, au serveur de la classe et à nos tests.',
+  how1Direct: 'Un petit programme transforme le rythme des compressions en débit sanguin. Chaque compression ajoute de la pression, la pression se perd, et un cœur qui n\u2019a pas le temps de se remplir envoie moins de sang. Le même fichier sert à la leçon, à l\u2019écran de la classe et à nos tests.',
   how2Title: 'Une lumière qui suit les vaisseaux',
   how2: 'Chaque point des artères connaît sa distance au cœur, mesurée le long des vaisseaux. Une compression lance une onde de lumière, et chaque point s\u2019allume quand elle arrive.',
   how3Title: 'Une classe, un seul cœur',
   how3: 'Les téléphones n\u2019envoient que l\u2019heure de leurs compressions. Le serveur fait battre un cœur pour toute la salle et le montre sur chaque écran. Il tient compte des connexions lentes\u00a0: un réseau lent ne passe pas pour un mauvais rythme.',
+  how3Direct: 'Les téléphones n\u2019envoient que l\u2019heure de leurs compressions, directement au grand écran. Il fait battre un cœur pour toute la salle et le montre sur chaque téléphone. Il tient compte des connexions lentes\u00a0: un réseau lent ne passe pas pour un mauvais rythme.',
 
   limitsTitle: 'Ce que cela ne fait pas',
   limits: [
@@ -343,6 +352,7 @@ const fr: Text = {
   proofText: 'Nous posons trois questions avant et après la leçon. Toutes les réponses reçues sont publiques, même s\u2019il n\u2019y en a pas encore.',
   proofGo: 'Voir les résultats',
   credits: `Anatomie\u00a0: d\u2019après ${link('https://github.com/MervinR07/open-anatomy-3d', 'open-anatomy-3d')}, d\u2019après BodyParts3D © The Database Center for Life Science, ${link('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}, modifié. Three.js, MIT. Instrument Sans, SIL OFL.`,
+  creditsDirect: `Connexion des salles de classe\u00a0: ${link('https://peerjs.com', 'PeerJS')}, MIT.`,
   made: 'Réalisé avec l\u2019aide de Claude, une IA. Ni témoins, ni comptes, ni suivi.',
 
   shareNote: 'Trois questions rapides. Rien n\u2019est envoyé sans votre accord, à la fin.',
@@ -357,6 +367,7 @@ const fr: Text = {
   classTitle: 'Salle de classe · Soyez le cœur',
   setupTitle: 'Un cœur, une classe',
   setupLead: 'Affichez cette page sur le grand écran. Chacun se joint avec son téléphone\u00a0: ni application, ni compte.',
+  setupDirect: 'C\u2019est cet écran qui fait tourner la classe. Un service public, PeerJS, lui présente seulement les téléphones\u00a0: les noms et les compressions vont directement du téléphone à cet écran. Le mieux\u00a0: le même Wi-Fi pour tout le monde.',
   modeLabel: 'Comment voulez-vous jouer?',
   modeRelay: 'Relais',
   modeRelayText: 'Un seul téléphone est le cœur. À la fin de chaque tour, le suivant prend le relais sans s\u2019arrêter.',
@@ -418,6 +429,7 @@ const fr: Text = {
 
   phoneTitle: 'Rejoindre · Soyez le cœur',
   phoneCode: 'Tapez le code du grand écran',
+  phoneLooking: 'Recherche de la salle',
   phoneName: 'Votre prénom',
   phoneNameNote: 'Ou laissez vide, et devenez un animal. Les noms disparaissent à la fermeture de la salle.',
   phoneJoin: 'Rejoindre',
@@ -453,7 +465,9 @@ const fr: Text = {
     key: 'Cette salle ne vous a pas reconnu.',
     taken: 'Vous avez ouvert cette salle dans un autre onglet.',
     fast: 'Trop d\u2019essais. Attendez une minute.',
+    blocked: 'Ce téléphone ne peut pas joindre la salle.',
   },
+  phoneBlocked: 'Utilisez le même Wi-Fi que le grand écran. Si c\u2019est déjà le cas, essayez avec les données cellulaires.',
   phoneRetry: 'Réessayer',
   inputLabel: 'Comment allez-vous appuyer?',
   inputTap: 'Toucher l\u2019écran',

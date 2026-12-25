@@ -1,5 +1,6 @@
 // Small things every page needs: language, texts, numbers, elements.
 
+import { readCode } from '../shared/names.ts';
 import { pickLanguage } from '../src/text.js';
 import { TEXT, type Lang, type Text } from './text.ts';
 
@@ -56,6 +57,12 @@ function fill() {
   }
 }
 
+// The address of the phone page, with or without a room: /j/KMTRW. A site without a server cannot hand
+// out the same page for every code, so there it is /j#KMTRW.
+export const roomPath = (code: string | null, search = '') =>
+  (SERVER ? `/j${code ? `/${code}` : ''}${search}` : `${BASE}/j${search}${code ? `#${code}` : ''}`);
+export const codeInAddress = () => readCode(SERVER ? location.pathname.split('/')[2] ?? '' : location.hash.slice(1));
+
 // Fills in the texts, wires up EN and FR, and calls `changed` now and after each change of language.
 export function language(changed: () => void) {
   for (const button of document.querySelectorAll<HTMLElement>('[data-lang]')) {
@@ -102,7 +109,7 @@ export async function qr(text: string, node: HTMLElement) {
 }
 
 export function offlineReady() {
-  if ('serviceWorker' in navigator && !MANUAL) navigator.serviceWorker.register('/sw.js').catch(() => { /* works online all the same */ });
+  if ('serviceWorker' in navigator && !MANUAL) navigator.serviceWorker.register(`${BASE}/sw.js`).catch(() => { /* works online all the same */ });
 }
 
 // Keeps the screen on while the class plays. The lock is lost when the page is hidden, so ask again.

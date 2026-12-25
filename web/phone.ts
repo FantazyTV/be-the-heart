@@ -8,10 +8,11 @@ import { BEAT, glow } from '../shared/heart.ts';
 import { readCode } from '../shared/names.ts';
 import type { Now, Refusal, Results, ServerMessage } from '../shared/protocol.ts';
 import { onBeat, rateOf } from '../shared/rhythm.ts';
-import { $, CALM, MANUAL, TOUCH, keepAwake, lang, language, make, memory, percent, seconds, setText, t } from './lib.ts';
+import { $, CALM, MANUAL, TOUCH, codeInAddress, keepAwake, lang, language, make, memory, percent, roomPath, seconds, setText, t } from './lib.ts';
 import { Link } from './link.ts';
 import { startMotion, type Motion } from './motion.ts';
 import { Organs } from './organs.ts';
+import { findRoom } from './server.ts';                      // on GitHub Pages: direct.ts
 
 type RoomView = Extract<ServerMessage, { t: 'room' }>;
 type State = 'load' | 'code' | 'join' | 'lobby' | 'ready' | 'wait' | 'soon' | 'heart' | 'all' | 'paused' | 'end' | 'no';
@@ -21,12 +22,12 @@ const SILENCE = 1.3;
 
 const organs = new Organs($<HTMLCanvasElement>('organs'));
 let link: Link | null = null;
-let code = readCode(location.pathname.split('/')[2] ?? '');
+let code = codeInAddress();
 let me = { id: 0, key: '', name: '' };
 let room: RoomView | null = null;
 let now: Now | null = null;
 let results: Results | null = null;
-let refusal: Refusal | null = null;
+let refusal: Refusal | 'blocked' | null = null;             // blocked: we cannot reach the room
 let state: State = 'load';
 let time = 0;                                                // seconds since the page was ready
 let round = 0;                                               // seconds into the round, between two messages
@@ -168,6 +169,7 @@ function show() {
   const quiet = now !== null && now.g > SILENCE && now.s > SILENCE;
   const relay = room?.settings.mode === 'relay';
   switch (state) {
+    case 'load': sub = t.phoneLooking; break;
     case 'lobby': [main, sub] = [t.phoneIn(me.name), t.phoneWait]; break;
     case 'ready':
       if (!relay || now?.h === me.id) {
@@ -193,8 +195,9 @@ function show() {
       break;
     case 'paused': main = t.phonePaused; break;
     case 'end': [main, sub] = [results ? t.resultsTitle(t.secondsShort(Math.round(results.seconds))) : t.phoneWait, results ? t.phoneAgain : '']; break;
-    case 'no': main = t.phoneNo[refusal!]; break;
+    case 'no': [main, sub] = [t.phoneNo[refusal!], refusal === 'blocked' ? t.phoneBlocked : '']; break;
   }
+  if (state === 'no') setText($('notice'), '');              // it says more than "connection lost"
   setText($('main'), main);
   setText($('sub'), sub);
   setText($('count'), count);
@@ -238,16 +241,29 @@ function frame(dt: number) {
 async function checkCode(typed: string) {
   const found = readCode(typed);
   if (!found) return void setText($('codeNote'), t.codeBad);
-  const reply = await fetch(`/api/rooms/${found}`).catch(() => null);
-  if (!reply?.ok) return void setText($('codeNote'), reply?.status === 429 ? t.phoneNo.fast : t.phoneNo.gone);
+  setText($('codeNote'), t.phoneLooking);
+  const answer = await findRoom(found);
+  setText($('codeNote'), answer === 'open' ? '' : answer === 'blocked' ? `${t.phoneNo.blocked} ${t.phoneBlocked}` : t.phoneNo[answer]);
+  if (answer !== 'open') return;
   code = found;
-  history.replaceState(null, '', `/j/${found}${location.search}`);
+  history.replaceState(null, '', roomPath(found, location.search));
   enter();
 }
 
 function enter() {
   if (code && memory.get(`seat-${code}`)) return connect('');       // we have a seat: straight back in
-  $<HTMLInputElement>('name').value = memory.get('name') ?? '';
+  $<HTMLInputElement>('name').value ||= memory.get('name') ?? '';
+  show();
+}
+
+// Is there a room with the code in the address? People can already type their name in the meantime.
+async function look() {
+  enter();
+  if (!code || memory.get(`seat-${code}`)) return;
+  const answer = await findRoom(code);
+  if (answer !== 'gone' && answer !== 'blocked') return;
+  link?.close();
+  refusal = answer;
   show();
 }
 
@@ -273,19 +289,22 @@ function listen() {
     show();
   };
   $('retry').onclick = () => {
-    const back = refusal === 'taken' || refusal === 'full' || refusal === 'fast';
+    const why = refusal;
+    const back = why === 'taken' || why === 'full' || why === 'fast';
     refusal = null;
     link = null;
     room = null;
+    if (why === 'blocked') return look();
     if (!back) {
       me = { id: 0, key: '', name: '' };
       code = null;
-      history.replaceState(null, '', `/j${location.search}`);
+      history.replaceState(null, '', roomPath(null, location.search));
       return show();
     }
     connect($<HTMLInputElement>('name').value);
     show();
   };
+  if (!SERVER) addEventListener('hashchange', () => location.reload());                 // the code of another room
   $('now').addEventListener('pointerdown', (event) => {
     if ((event.target as Element).closest('button, label, input')) return;
     event.preventDefault();
@@ -303,11 +322,7 @@ async function start() {
   language(show);
   organs.load().then(() => { if (!MANUAL) organs.render(); });
   if (!MANUAL) {
-    if (code && !memory.get(`seat-${code}`)) {               // tell people at once when the room is closed
-      const reply = await fetch(`/api/rooms/${code}`).catch(() => null);
-      if (reply?.status === 404) refusal = 'gone';
-    }
-    enter();
+    look();
     let last = performance.now();
     const tick = (at: number) => {
       const dt = Math.min(0.25, (at - last) / 1000);

@@ -88,7 +88,7 @@ function showWhy() {
   setText($('why'), { none: t.pillowNoSensor, https: t.pillowNoHttps, denied: t.pillowDenied }[why]);
   if (why === 'none' && !TOUCH && location.hostname !== 'localhost') {
     $('toPhone').hidden = false;
-    qr(`${location.origin}/pillow`, $('qr'));
+    qr(`${location.origin}${BASE}/pillow`, $('qr'));
   }
 }
 
