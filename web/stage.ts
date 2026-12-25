@@ -53,7 +53,8 @@ export function animate(body: Body, frame: (dt: number) => void, visible = () =>
     const real = (now - last) / 1000;
     last = now;
     if (!document.hidden) {
-      frame(Math.min(real, 0.25));
+      // On a slow computer time must not slow down, or every rate would look too fast: take several steps.
+      for (let left = Math.min(real, 1); left > 0; left -= 0.25) frame(Math.min(left, 0.25));
       if (visible()) {
         if (++frames > 30) {
           slow = real > 0.03 ? slow + 1 : Math.max(0, slow - 1);

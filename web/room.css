@@ -225,6 +225,8 @@ body[data-state=end]:not(.pillow) #now { display: flex; }
 #now .words { text-shadow: 0 0 18px var(--ink), 0 0 6px var(--ink); }
 #now h1 { font-size: clamp(34px, 10.4vw, 56px); line-height: 1.02; letter-spacing: -.04em; max-width: none; }
 #now #sub { font-size: 20px; line-height: 1.3; color: var(--soft); margin-top: 8px; min-height: 1.3em; text-wrap: balance; }
+/* The countdown has its words at the top, so "connection lost" goes to the bottom. */
+.hand:is([data-state=soon], [data-state=ready]) #notice { top: auto; bottom: max(28px, env(safe-area-inset-bottom)); }
 .hand #count { font-size: min(70vw, 42vh); position: absolute; inset: 14vh 0 0; pointer-events: none; text-shadow: 0 0 40px rgba(6, 8, 12, .9); }
 [data-state=load] #sub { animation: soon-seen .4s .5s both; }        /* most of the time it is over before anyone can read it */
 @keyframes soon-seen { from { opacity: 0; } }
