@@ -1,7 +1,7 @@
 // The results chart: your minute, and the same minute if nobody had pressed.
 
 const AMBER = '#ffb052';
-const BONE = '#ece5d8';
+const RED = '#ff7a66';
 const INK = 'rgba(6, 8, 12, .85)';
 const TOP = 24;                                              // room above the line for its label
 
@@ -35,13 +35,11 @@ export function drawChart(canvas, mine, nobody, labels) {
   g.lineJoin = 'round';
   g.beginPath();
   trace(nobody);
-  g.setLineDash([5, 5]);
-  g.strokeStyle = BONE;
-  g.globalAlpha = 0.75;
-  g.lineWidth = 1.5;
+  g.setLineDash([7, 5]);
+  g.strokeStyle = RED;
+  g.lineWidth = 2.5;
   g.stroke();
   g.setLineDash([]);
-  g.globalAlpha = 1;
 
   g.beginPath();
   trace(mine);
@@ -60,6 +58,6 @@ export function drawChart(canvas, mine, nobody, labels) {
   };
   // keep the two labels apart when the player's line ends near the bottom
   const end = Math.min(y(mine.at(-1)[2]) - 9, h - 34);
-  write(labels.nobody, w / 2, h - 13, 'center', BONE);
+  write(labels.nobody, w / 2, h - 13, 'center', RED);
   write(labels.you, w - 2, end, 'right', AMBER);
 }

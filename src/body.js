@@ -51,6 +51,7 @@ export async function createBody(canvas, glb, { manual = false } = {}) {
   };
 
   const light = { transparent: true, blending: AdditiveBlending, depthWrite: false };
+  const solid = { transparent: true };                       // only while the picture fades
   const material = (fragmentShader, { uniforms = {}, define = '', options = {} } = {}) =>
     new ShaderMaterial({ vertexShader: define + bodyVertex, fragmentShader, uniforms: { ...shared, ...uniforms }, ...options });
   const shell = (color, alpha, pow, base, head = 1) =>
@@ -68,9 +69,9 @@ export async function createBody(canvas, glb, { manual = false } = {}) {
     lungs: shell('#7f8fb5', 0.035, 1.5, 0.1),
     veins: shell('#35589c', 0.11, 1.3, 0.16, 0.5),
     arteries: material(arteryFragment, { options: light }),
-    coronary: material(arteryFragment, { define: IS_HEART }),
-    heart: material(heartFragment, { define: IS_HEART }),
-    brain: material(brainFragment),
+    coronary: material(arteryFragment, { define: IS_HEART, options: solid }),
+    heart: material(heartFragment, { define: IS_HEART, options: solid }),
+    brain: material(brainFragment, { options: solid }),
   };
 
   // --- the anatomy -------------------------------------------------------------------------

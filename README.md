@@ -24,7 +24,7 @@ Everyone has heard "push hard, push fast, don't stop". Almost nobody has seen **
 
 ### With a class: up to 40 phones, one heart
 
-<img src="docs/images/class.webp" width="900" alt="The class screen next to two phones. Amina passes the heart to Noah, who takes over 2.5 seconds late, and the brain on the big screen goes dim.">
+<img src="docs/images/class.webp" width="900" alt="The class screen next to two phones. Amina passes the heart to Noah, who presses four seconds late. The seconds count up in red and the brain on the big screen goes dark.">
 
 Open a room on the big screen, and everyone joins with a code. In a **relay**, one phone at a time is the heart. Hand over late, and the whole class sees the brain go dim. In **together**, blood only moves if everyone finds the same beat.
 

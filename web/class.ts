@@ -151,7 +151,8 @@ function showInvite() {
   setText($('address'), phonePage);
   setText($('code'), host.code);
   $('smallCode').replaceChildren(make('b', { textContent: host.code }), make('span', { textContent: phonePage }));
-  qr(`${MANUAL ? 'https:' : location.protocol}//${address()}${roomPath(host.code)}`, $('qr'));
+  const phone = MANUAL && address().includes('/') ? `/j#${host.code}` : roomPath(host.code);      // filmed with the address of a site in a folder: no server there
+  qr(`${MANUAL ? 'https:' : location.protocol}//${address()}${phone}`, $('qr'));
   $('localhost').hidden = MANUAL || !SERVER || !/^(localhost|127\.|\[::1\])/.test(location.hostname);
 }
 

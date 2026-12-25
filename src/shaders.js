@@ -69,7 +69,11 @@ export const arteryFragment = common + `
       vec3 c = vec3(0.20, 0.022, 0.028) * (0.30 + 0.9 * rim) * (0.55 + 0.9 * uFlow);
       c += vec3(1.0, 0.16, 0.08) * w * (0.55 + rim);
       c += vec3(1.0, 0.62, 0.30) * pow(w, 3.0) * 0.45;
-      gl_FragColor = vec4(c * uFade * keep(), 1.0);
+      #ifdef IS_HEART
+        gl_FragColor = vec4(c * keep(), uFade);              // solid: it fades away, not to black
+      #else
+        gl_FragColor = vec4(c * uFade * keep(), 1.0);        // light, added to what is behind it
+      #endif
     }`;
 
 export const heartFragment = common + `
@@ -85,7 +89,7 @@ export const heartFragment = common + `
       vec3 c = base * (0.06 + 1.05 * key * key + 0.22 * fill) + vec3(1.0, 0.72, 0.62) * spec * 0.30;
       c += mix(vec3(0.20, 0.22, 0.34), vec3(0.9, 0.12, 0.07), uLife) * rim * 0.42;
       c += vec3(1.0, 0.13, 0.05) * uSqueeze * (0.12 + 0.45 * rim);
-      gl_FragColor = vec4(c * uFade, 1.0);
+      gl_FragColor = vec4(c, uFade);
     }`;
 
 export const brainFragment = common + `
@@ -101,7 +105,7 @@ export const brainFragment = common + `
       vec3 c = mix(dead * (0.25 + 1.1 * key), alive * (0.10 + 0.95 * fold + 0.35 * key), lit);
       c += mix(vec3(0.08, 0.11, 0.20), vec3(0.85, 0.36, 0.10), lit) * rim * (0.30 + 0.25 * lit);
       c += vec3(1.0, 0.46, 0.13) * wave(vD, 0.09) * (0.18 + 0.50 * lit) * (0.35 + 0.65 * fold);
-      gl_FragColor = vec4(c * uFade, 1.0);
+      gl_FragColor = vec4(c, uFade);
     }`;
 
 // Small points of light that twinkle on the parts of the brain that have blood.
