@@ -1,9 +1,9 @@
-A clearer class screen, a bigger graph, and an easier start with Docker.
+Fairer feedback at the end of the lesson.
 
-- **The class screen:** a long web address no longer pushes the QR code over the body.
-- **The graph at the end** is bigger, and the line for "if nobody had pressed" is now red, so you see at once what your minute was worth.
-- **The heart and brain** fade out together with the body, down to the smallest vessels.
-- **Docker** starts with one command.
+- **Too fast or too slow** is now said clearly at the end. Before, pressing much too fast got the same praise as a perfect minute.
+- **Presses a minute** now counts your pauses too, so 15 seconds of doing nothing can no longer hide behind a good speed.
+- **If you keep pressing during the five-second stop,** the lesson says that blood kept moving, instead of saying that it almost stopped.
+- **Testing with people:** `?study` now works from the front page too, the French question matches the English one, and the line to copy also has the guess and the blood flow.
 
 ## What it is
 
