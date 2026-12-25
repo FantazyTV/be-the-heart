@@ -1,6 +1,6 @@
 # A 15-minute lesson plan
 
-For one class, one big screen, and phones. No accounts and no practice dummies. **We have not tried this plan with a class yet.** If you do, please [tell us](https://github.com/FantazyTV/be-the-heart/issues) what happened.
+For one class, one big screen, and phones. No accounts and no practice dummies. **This plan has not been tried with a class yet.** If you do, please [say](https://github.com/FantazyTV/be-the-heart/issues) what happened.
 
 | Minutes | What happens |
 | --- | --- |

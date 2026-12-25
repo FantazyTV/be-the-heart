@@ -172,6 +172,17 @@ label:has(input:focus-visible) { outline: 2px solid var(--amber); outline-offset
   #qr { width: clamp(150px, 25vh, 330px); }
   #localhost { padding: 8px 14px; font-size: 16px; }
 }
+@media (max-height: 860px) and (min-width: 901px) {          /* a laptop: everything fits without scrolling */
+  #setup { padding: 62px var(--side) 16px; }
+  #setup h1 { font-size: clamp(38px, 7.4vh, 64px); max-width: none; }
+  #setup h1 br { display: none; }
+  #setup .lead { margin: 8px 0 14px; max-width: none; }
+  #setup .key { margin-top: 18px; }
+  #setup .note { margin-top: 12px; font-size: 15px; line-height: 1.35; max-width: 74ch; }
+  #setup legend { margin-bottom: 7px; }
+  #settings { row-gap: 14px; }
+  .modes label { padding: 10px 18px 12px; }
+}
 @media (max-width: 900px) {
   .panel { background: rgba(6, 8, 12, .84); }
   .invite { flex-direction: column; align-items: flex-start; gap: 18px; }
@@ -277,3 +288,6 @@ body[data-state=end]:not(.pillow) #now { display: flex; }
 @media (min-width: 861px) { .pillow #organs { left: 40%; width: 60%; } .pillow #now { padding-bottom: 40px; } .pillow[data-state=wait] #organs, .pillow[data-state=play] #organs { left: 0; width: 100%; } }
 @media (max-width: 860px) { .pillow #intro, .pillow #end { background: rgba(6, 8, 12, .84); } }
 @media (max-width: 560px) { .stats { display: grid; grid-template-columns: 1fr 1fr; } }
+@media (max-height: 860px) and (min-width: 901px) {
+  .pillow #intro h1 { font-size: clamp(38px, 6.6vh, 60px); max-width: 24ch; }
+}

@@ -15,6 +15,7 @@ export const SLOW = process.env.ANGLE === 'swiftshader';      // everything is d
 export const SIZES = {
   wall: { width: 1920, height: 1080, deviceScaleFactor: 1 },
   laptop: { width: 1366, height: 768, deviceScaleFactor: 1 },
+  small: { width: 1366, height: 650, deviceScaleFactor: 1 },   // the same laptop, with the browser's own bars
   phone: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
 };
 export const TURN = SLOW ? 20 : 10;                          // seconds of a turn: time to reload a page meanwhile

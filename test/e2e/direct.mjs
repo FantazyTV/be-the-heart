@@ -24,6 +24,11 @@ const suites = {
     assert.match(await text(teacher, '#setup .note'), /^This screen runs the class\. A public service, PeerJS,/);
     await wait(1);
     await l.look(teacher, 'direct-1-setup');
+    for (const size of ['small', 'laptop', 'wall']) {
+      await teacher.setViewport(SIZES[size]);
+      await wait(0.2);
+      if (size !== 'wall') await l.look(teacher, `direct-1-setup-${size}`);
+    }
     await teacher.click('#open');
     await teacher.waitForSelector('body[data-phase=lobby]');
     const code = await text(teacher, '#code');
