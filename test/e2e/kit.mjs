@@ -12,15 +12,15 @@ export const SIZES = {
   phone: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
 };
 const CHROME = process.env.CHROME || '/usr/bin/google-chrome-stable';
-const FLAGS = [`--use-angle=${process.env.ANGLE || 'gl'}`, '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required',
+const FLAGS = [`--use-angle=${process.env.ANGLE || 'gl'}`, '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required',
   // several pages at once must all keep running, also the ones that are not in front
   '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling'];
 
 export const wait = (seconds) => new Promise((r) => setTimeout(r, seconds * 1000));
 
-export async function lab() {
+export async function lab(start = startServer) {
   await mkdir(OUT, { recursive: true });
-  const [server, browser] = await Promise.all([startServer(), puppeteer.launch({ executablePath: CHROME, args: FLAGS })]);
+  const [server, browser] = await Promise.all([start(), puppeteer.launch({ executablePath: CHROME, args: FLAGS })]);
   const problems = [];
   const pages = [];
 
@@ -32,9 +32,10 @@ export async function lab() {
     await page.setExtraHTTPHeaders({ 'Accept-Language': lang });
     await page.evaluateOnNewDocument((l) => Object.defineProperty(navigator, 'languages', { get: () => [l] }), lang);
     await page.evaluateOnNewDocument(() => {                 // so a test can cut the connection
-      const Real = WebSocket;
       window.sockets = [];
-      window.WebSocket = class extends Real { constructor(...a) { super(...a); window.sockets.push(this); } };
+      for (const name of ['WebSocket', 'RTCPeerConnection']) {
+        window[name] = class extends window[name] { constructor(...a) { super(...a); window.sockets.push(this); } };
+      }
       window.frozen = [];                                    // times this page could not run at all: a busy computer
       let last = performance.now();
       setInterval(() => {
@@ -81,8 +82,8 @@ export const text = (page, selector) => page.$eval(selector, (n) => n.textConten
 export const until = (page, test, ...args) => page.waitForFunction(test, { timeout: 20_000, polling: 50 }, ...args);
 
 // Joins a room as a person would: open the link, type a name, tap Join.
-export async function join(l, code, name, options = {}) {
-  const page = await l.visit(name || 'animal', `/j/${code}`, { size: SIZES.phone, ...options });
+export async function join(l, code, name, { path = `/j/${code}`, ...options } = {}) {
+  const page = await l.visit(name || 'animal', path, { size: SIZES.phone, ...options });
   await page.waitForSelector('body[data-state=join]');
   if (name) await page.type('#name', name);
   await page.click('#joinGo');
@@ -113,9 +114,9 @@ export const tapper = (page, { rate = 110, late = 0.35 } = {}) => page.evaluate(
   }, 5);
 }, rate, late);
 
-export async function run(name, test) {
+export async function run(name, test, start) {
   const from = performance.now();
-  const l = await lab();
+  const l = await lab(start);
   let failed = null;
   try {
     await test(l);
