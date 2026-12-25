@@ -1,9 +1,8 @@
-Fairer feedback at the end of the lesson.
+The class screen fits on a small laptop, and the first test results are in.
 
-- **Too fast or too slow** is now said clearly at the end. Before, pressing much too fast got the same praise as a perfect minute.
-- **Presses a minute** now counts your pauses too, so 15 seconds of doing nothing can no longer hide behind a good speed.
-- **If you keep pressing during the five-second stop,** the lesson says that blood kept moving, instead of saying that it almost stopped.
-- **Testing with people:** `?study` now works from the front page too, the French question matches the English one, and the line to copy also has the guess and the blood flow.
+- **On a laptop,** the "Open the room" button is visible without scrolling.
+- **First test:** five people answered the same three questions before and after the lesson. The numbers and their limits are in the README.
+- **Sources:** the notes about the model now say what was measured in studies, and what is still debated.
 
 ## What it is
 
