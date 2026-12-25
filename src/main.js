@@ -58,6 +58,7 @@ let onBeat = 0;                                              // 1 while the play
 let keepStart = 0;
 let keepState;
 let guess = null;
+let guessedAt = 0;
 let hold;                                                    // the five-second stop: { from, to, slipped, shownAt }
 let sirenOn = false;
 let said = '';
@@ -134,9 +135,22 @@ function takeOver() {
 }
 
 function answer(i) {
-  if (phase !== 'ask') return;
+  if (phase !== 'ask' || guess !== null) return;
   guess = i;
+  guessedAt = clock;
   log('answer', i);
+  showAnswer(i);
+}
+
+// The answer you picked stays lit for a moment, then the five seconds begin.
+function showAnswer(picked) {
+  document.querySelectorAll('#ask .opts button').forEach((button, i) => {
+    button.setAttribute('aria-pressed', i === picked);
+    button.classList.toggle('faded', picked !== null && i !== picked);
+  });
+}
+
+function stopPressing() {
   paused = false;
   hold = { from: heart.flow, to: null, slipped: false };
   go('hold');
@@ -200,9 +214,13 @@ function play(dt) {
     if (steady || time > 34) {                               // nobody gets stuck here
       paused = true;
       said = '';
+      showAnswer(null);
       go('ask');
       body.moveTo('close-lie', 1);
     }
+
+  } else if (phase === 'ask') {
+    if (guess !== null && clock - guessedAt > 0.6) stopPressing();
 
   } else if (phase === 'hold') {
     const left = HOLD_SECONDS - time;
@@ -447,7 +465,7 @@ function runOnScreen() {
         }
       }
       // On a slow computer time must not slow down, or every rate would look too fast: take several steps.
-      for (let left = Math.min(real, 0.25); left > 0; left -= 0.05) frame(Math.min(left, 0.05));
+      for (let left = Math.min(real, 1); left > 0; left -= 0.05) frame(Math.min(left, 0.05));
       body.render();
     }
     requestAnimationFrame(tick);

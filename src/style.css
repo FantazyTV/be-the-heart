@@ -119,6 +119,10 @@ h1 { font-weight: 600; font-size: clamp(52px, 8.4vw, 128px); line-height: .94; l
   box-shadow: inset 0 0 0 1.5px var(--line); font-size: 18px; font-weight: 500;
 }
 .opts button:hover { box-shadow: inset 0 0 0 1.5px var(--amber); }
+#ask .opts button { transition: opacity .2s, background .15s, color .15s; }
+#ask .opts button[aria-pressed=true] { background: var(--amber); color: #14110c; box-shadow: none; }
+#ask .opts button[aria-pressed=true] kbd { color: inherit; }
+#ask .opts button.faded { opacity: .35; }
 .opts kbd { font: 600 15px "Instrument Sans", sans-serif; color: var(--amber); margin-right: 9px; }
 
 /* --- results --- */
