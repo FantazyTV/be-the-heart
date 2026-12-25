@@ -1,6 +1,6 @@
 {
   "name": "be-the-heart",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "CPR rhythm you can see: a browser lesson, and a class game where everyone's phones keep one heart going.",
   "license": "MIT",
   "private": true,
