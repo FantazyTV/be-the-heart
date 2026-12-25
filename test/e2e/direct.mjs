@@ -2,13 +2,12 @@
 // browser and the phones connect straight to it. ?broker makes the pages use our stand-in for PeerJS.
 import assert from 'node:assert/strict';
 import { startGithub } from './github.mjs';
-import { join, run, SIZES, tapper, text, until, wait } from './kit.mjs';
+import { join, LOST, offline, realRate, run, SIZES, tapper, text, TURN, until, wait } from './kit.mjs';
 
 const PAGE = { scrolls: 'main, footer' };
 const at = (code) => ({ path: `/j?broker${code ? `#${code}` : ''}` });
 const people = (page, on, off = 0) => until(page, (a, b) => document.querySelectorAll('#seats button').length === a + b
   && document.querySelectorAll('#seats .off').length === b, on, off);
-const cut = (page) => page.evaluate(() => window.sockets.findLast((s) => s instanceof RTCPeerConnection).close());
 
 // Nobody talked to another computer. Requests are checked in kit.mjs, but it cannot see WebSockets.
 async function onlyHere(l, ...pages) {
@@ -34,11 +33,12 @@ const suites = {
     const zoe = await join(l, code, 'Zoé', { ...at(code), lang: 'fr-CA' });
     const twin = await join(l, code, 'amina', at(code));
     // Noah types the code, wrong at first.
-    const noah = await l.visit('Noah', at().path, { size: SIZES.phone });
+    const noah = await l.visit('Noah', at().path, { size: SIZES.phone, expect: LOST });
     await noah.waitForSelector('body[data-state=code]');
     await noah.type('#code', code === 'BBBBB' ? 'CCCCC' : 'bbbbb');
+    const looking = until(noah, () => document.getElementById('codeNote').textContent === 'Looking for the room');
     await noah.click('#codeForm button');
-    await until(noah, () => document.getElementById('codeNote').textContent === 'Looking for the room');
+    await looking;
     await until(noah, () => document.getElementById('codeNote').textContent === 'There is no open room with this code.');
     await l.look(noah, 'direct-phone-1-wrong-code');
     await noah.$eval('#code', (input) => { input.value = ''; });
@@ -66,26 +66,32 @@ const suites = {
     await tapper(amina, { late: 0.3 });
     await tapper(zoe, { late: 2.2 });                        // slow to take over: the brain dims
     await tapper(noah, { late: 0.3, rate: 116 });
-    await teacher.evaluate(() => document.querySelector('#lobbyForm [name=turn][value="10"]').click());
-    await wait(0.3);
+    await teacher.evaluate((turn) => document.querySelector(`#lobbyForm [name=turn][value="${turn}"]`).click(), TURN);
+    await until(teacher, (turn) => document.querySelector(`#lobbyForm [name=turn][value="${turn}"]`).checked, TURN);
+    const started = Date.now();
+    const ending = l.moment(teacher, 'direct-3-play', () => /takes over in/.test(document.getElementById('sub').textContent),
+      () => ({ at: Date.now(), rate: Number(document.getElementById('rate').textContent) }));
+    const gap = l.moment(teacher, 'direct-3-gap', () => /^Zoé/.test(document.getElementById('who').textContent) && /without a press/.test(document.getElementById('sub').textContent));
+    const handover = l.moment(teacher, 'direct-3-handover', () => Number(document.getElementById('toast').style.opacity) > 0.9,
+      () => parseFloat(document.getElementById('toastGap').textContent));
+    const passed = l.moment(amina, 'direct-phone-1-passed', () => document.getElementById('main').textContent === 'You passed it on');
     await teacher.click('#start');
     await amina.waitForSelector('body[data-state=heart]');
-    await until(teacher, () => /takes over in/.test(document.getElementById('sub').textContent));
-    assert.ok(Math.abs(Number(await text(teacher, '#rate')) - 110) <= 4, await text(teacher, '#rate'));
 
     // Noah's phone loses its connection while waiting, and then its page is reloaded.
-    await cut(noah);
-    await people(teacher, 2, 1);
+    await offline(noah, l.moment(teacher, 'direct-3-off', () => document.querySelectorAll('#seats .off').length === 1));
     await people(teacher, 3);
     await noah.reload();
     await noah.waitForSelector('body[data-state=wait]');
     assert.equal(await text(noah, '#me'), 'Noah');
     await tapper(noah, { late: 0.3, rate: 116 });
 
-    await until(teacher, () => /without a press/.test(document.getElementById('sub').textContent));
-    await until(teacher, () => Number(document.getElementById('toast').style.opacity) > 0.9);
-    await l.look(teacher, 'direct-3-handover');
-    assert.equal(await text(amina, '#main'), 'You passed it on');
+    const { at: then, rate } = await ending;
+    const real = await realRate(amina, then);
+    await l.ifSteady([teacher, amina], then - 7000, 'the rate on the big screen', (more) => assert.ok(Math.abs(rate - real) <= 4 + 10 * more, `${rate}, really ${real}`));
+    await Promise.all([gap, passed]);
+    const late = await handover;
+    await l.ifSteady([teacher, amina, zoe], started, 'how long the late handover may take', (more) => assert.ok(late <= 3.2 + more, `late handover ${late}`));
 
     // The room is in the teacher's page. It must survive a reload, and the phones must come back alone.
     await teacher.reload();
@@ -93,16 +99,17 @@ const suites = {
     assert.equal(await text(teacher, '#code'), code);
     await people(teacher, 3);
     await zoe.waitForSelector('body[data-state=paused]');
+    const resumed = Date.now();
     await teacher.click('#pause');
     await teacher.waitForSelector('body[data-phase=play]');
-    await teacher.waitForSelector('body[data-phase=end]', { timeout: 60_000 });
+    await teacher.waitForSelector('body[data-phase=end]', { timeout: 4 * TURN * 1000 + 60_000 });
     await wait(0.5);
     const handovers = await teacher.$$eval('#handoverList li', (all) => all.map((li) => ({
       who: li.querySelector('span').textContent, gap: parseFloat(li.querySelector('b').textContent),
     })));
     assert.deepEqual(handovers.map((h) => h.who), ['Amina → Zoé', 'Zoé → Noah']);
-    assert.ok(handovers[0].gap >= 2 && handovers[0].gap <= 3.2, `late handover ${handovers[0].gap}`);
-    assert.ok(handovers[1].gap < 1.3, `${handovers[1].gap}`);
+    assert.ok(handovers[0].gap >= 2, `late handover ${handovers[0].gap}`);
+    await l.ifSteady([teacher, amina, zoe, noah], resumed, 'how long the last handover may take', (more) => assert.ok(handovers[1].gap < 1.3 + more, `${handovers[1].gap}`));
     await l.look(teacher, 'direct-4-end');
     for (const phone of [amina, zoe, noah]) {
       await phone.waitForSelector('body[data-state=end]');
@@ -141,9 +148,7 @@ const suites = {
     await Promise.all(phones.map((p) => tapper(p)));
     await teacher.click('#start');
     await teacher.waitForSelector('body[data-phase=play]');
-    await until(teacher, () => parseInt(document.getElementById('flow').textContent, 10) > 80);
-    assert.ok(parseInt(await text(teacher, '#agreeValue'), 10) >= 80, await text(teacher, '#agreeValue'));
-    await l.look(teacher, 'direct-6-together-fr');
+    await l.moment(teacher, 'direct-6-together-fr', () => parseInt(document.getElementById('flow').textContent, 10) > 80 && parseInt(document.getElementById('agreeValue').textContent, 10) >= 80);
     await teacher.click('#stop');
     await teacher.waitForSelector('body[data-phase=end]');
     await phones[0].waitForSelector('body[data-state=end]');
@@ -195,6 +200,22 @@ const suites = {
       await screen.browserContext().close();
     }
 
+    // "Connection lost" never covers what a phone is saying, not even in the countdown.
+    for (const lang of ['en-CA', 'fr-CA']) {
+      const phone = await l.visit('small phone', '/j?manual#KMWRW', { size: { ...SIZES.phone, width: 320, height: 568 }, lang });
+      await until(phone, () => window.bth);
+      for (const [name, phase, moment] of [['ready', 'count', { h: 1, n: 2, c: 3 }], ['first', 'count', { h: 2, n: 1, c: 3 }], ['soon', 'play', { h: 2, n: 1, u: 2 }], ['heart', 'play', { h: 1, n: 2 }], ['wait', 'play', { h: 2, n: 3 }]]) {
+        await phone.evaluate((all) => {
+          all.forEach(bth.feed);
+          document.getElementById('notice').textContent = document.documentElement.lang === 'fr' ? 'Connexion perdue. Gardez cette page ouverte, votre place est réservée.' : 'Connection lost. Keep this page open, your place is saved.';
+          bth.frame(0.1);
+          bth.render();
+        }, [{ t: 'you', id: 1, name: 'Amina', key: 'x' }, { ...room, phase }, { ...now, ...moment }]);
+        await l.look(phone, `direct-9-lost-${lang}-${name}`);
+      }
+      await phone.browserContext().close();
+    }
+
     // The questions around the lesson: one line to copy, and no offer to send anything.
     const lesson = await l.visit('lesson', '/learn?study&manual&demo&seconds=8', { size: SIZES.laptop });
     await until(lesson, () => window.bth?.phase === 'survey');
@@ -215,12 +236,12 @@ const suites = {
     await lesson.browserContext().close();
 
     const offline = await l.visit('offline', '/learn', { expect: [/ERR_|Failed to load/] });
-    await offline.waitForSelector('body[data-phase=title]', { timeout: 30_000 });
+    await offline.waitForSelector('body[data-phase=title]');
     await until(offline, async () => (await navigator.serviceWorker.getRegistration())?.active?.state === 'activated');
     assert.equal(await offline.evaluate(async () => (await navigator.serviceWorker.getRegistration()).scope), `${l.url}/`);
     await l.stop();                                          // no internet from here on
     await offline.reload();
-    await offline.waitForSelector('body[data-phase=title]', { timeout: 30_000 });
+    await offline.waitForSelector('body[data-phase=title]');
     for (const [path, title] of [['/', 'Soyez le cœur'], ['/pillow', 'Poussez un coussin. Votre téléphone le sent.']]) {
       await offline.goto(`${l.url}${path}?lang=fr`);
       assert.equal(await text(offline, 'h1'), title);

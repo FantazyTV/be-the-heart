@@ -2,7 +2,11 @@
 
 // Text that is cut off, off screen, or sitting on other text.
 // ignore: a CSS selector for things that may leave the screen or cover others on purpose.
-export const layoutProblems = (page, { ignore = '#nothing', scrolls = '#end, #survey' } = {}) => page.evaluate((ignored, scrolling) => {
+export const layoutProblems = (page, options) => page.evaluate(findProblems, ...choices(options));
+export const choices = ({ ignore = '#nothing', scrolls = '#end, #survey' } = {}) => [ignore, scrolls];
+
+// Runs inside the page.
+export const findProblems = (ignored, scrolling) => {
   const found = [];
   const shown = (node) => {
     for (let n = node; n instanceof Element; n = n.parentElement) {
@@ -39,4 +43,4 @@ export const layoutProblems = (page, { ignore = '#nothing', scrolls = '#end, #su
   const end = document.querySelector('#end');
   if (end && document.body.dataset.phase === 'end' && end.scrollWidth > end.clientWidth + 1) found.push('results scroll sideways');
   return found;
-}, ignore, scrolls);
+};

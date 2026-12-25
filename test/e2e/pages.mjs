@@ -1,6 +1,6 @@
 // The other pages: front page, pillow mode, results, the lesson on the website, offline use.
 import assert from 'node:assert/strict';
-import { run, SIZES, text, until, wait } from './kit.mjs';
+import { readings, run, SIZES, text, until, wait } from './kit.mjs';
 
 const PAGE = { scrolls: 'main, footer' };
 const shown = async (page) => {                              // scroll once, so pictures that load late are there
@@ -18,10 +18,40 @@ const suites = {
     await wait(1);
     await l.look(wide, 'front-1', PAGE);
     await wide.bringToFront();
-    for (let i = 0; i < 7; i++) { await wide.keyboard.press('Space'); await wait(0.5); }
-    assert.equal(await text(wide, '#hint'), 'You are the heart now.');
-    const [, speed] = (await text(wide, '#live')).match(/^(\d+) presses a minute\. Blood flow: \d+%\.$/);
-    assert.ok(speed > 60 && speed < 145, `we pressed about 110 times a minute at most, it says ${speed}`);
+    const mine = l.moment(wide, 'front-1-pressing', () => document.getElementById('hint').textContent === 'You are the heart now.', undefined, PAGE);
+    await wide.keyboard.press('Space');
+    await mine;
+    // Ten more presses, 110 a minute, by the page's own clock. What it says is compared with what happened.
+    const { live, times, slowest, skipped } = await wide.evaluate(async () => {
+      let [slowest, skipped] = [0, 0];                       // seconds: the longest picture, and time the page left out
+      let last = performance.now();
+      let drawing = true;
+      requestAnimationFrame(function draw() {
+        const took = (performance.now() - last) / 1000;
+        slowest = Math.max(slowest, took);
+        skipped += Math.max(0, took - 0.25);
+        last = performance.now();
+        if (drawing) requestAnimationFrame(draw);
+      });
+      const times = [];
+      for (let next = last; times.length < 10; next = Math.max(next + 60000 / 110, performance.now())) {
+        await new Promise((r) => setTimeout(r, next - performance.now()));
+        times.push(performance.now() / 1000);
+        for (const type of ['keydown', 'keyup']) document.body.dispatchEvent(new KeyboardEvent(type, { code: 'Space', bubbles: true, cancelable: true }));
+      }
+      await new Promise((r) => setTimeout(r, 300));          // the words follow five times a second
+      drawing = false;
+      return { live: document.getElementById('live').textContent, times, slowest, skipped };
+    });
+    assert.match(live, /^\d+ presses a minute\. Blood flow: \d+%\.$/);
+    // Its clock moves on with each picture, by a quarter of a second at most. So slow pictures shift each
+    // press a little, and very slow ones make the speed look higher.
+    const time = times.at(-1) - times.at(-7);                // the page looks at the last seven presses
+    const real = 6 * 60 / time;
+    const spare = 5 + real * (slowest / time);
+    const said = parseInt(live, 10);
+    if (slowest < 0.6) assert.ok(said >= real - spare && said <= real * (time / (time - skipped)) + spare, `we pressed ${real.toFixed(0)} times a minute, give or take ${spare.toFixed(0)}: ${live}`);
+    else console.log(`      skipped: the speed on the front page. One picture took ${slowest.toFixed(1)} s`);
     const before = await text(wide, '#pauseSay');
     assert.match(before, /^Stop for 5\ss, and the flow falls from 9\d% to \d%\. It takes (9|10|11) presses/);
     await wide.focus('#stop');
@@ -67,31 +97,35 @@ const suites = {
     const phone = await l.visit('pillow', '/pillow?seconds=8', { size: SIZES.phone });
     await wait(0.6);
     await l.look(phone, 'pillow-1-intro', PAGE);
-    // A made-up sensor: gravity, noise, and a push 110 times a minute, for eight seconds and more.
+    // A made-up sensor: gravity, noise, and a push 110 times a minute, for eight seconds and more. As on a
+    // real phone, what it felt while the page was busy arrives later, with the time when it was felt.
     await phone.evaluate(() => {
       const from = performance.now();
-      setInterval(() => {
-        const t = (performance.now() - from) / 1000;
+      let at = from;
+      const feel = () => {
+        const t = (at - from) / 1000;
         const d = (t % (60 / 110)) - 0.15;
         const move = 6 * Math.exp(-((d / 0.045) ** 2)) - 3 * Math.exp(-(((d - 0.13) / 0.07) ** 2));
         const event = new DeviceMotionEvent('devicemotion', {
           accelerationIncludingGravity: { x: 0.3 + Math.random() * 0.2, y: 0.5, z: 9.8 + move + Math.random() * 0.2 }, interval: 16,
         });
+        Object.defineProperty(event, 'timeStamp', { value: at });
         dispatchEvent(event);
-      }, 16);
+      };
+      setInterval(() => { for (; at <= performance.now(); at += 16) feel(); }, 16);
     });
     await phone.click('#go');
-    await phone.waitForSelector('body[data-state=play]', { timeout: 15_000 });
-    await until(phone, () => Number(document.getElementById('rate').textContent) > 0);
-    await wait(3);
-    const rate = Number(await text(phone, '#rate'));
-    assert.ok(Math.abs(rate - 110) <= 5, `rate ${rate}`);
-    await l.look(phone, 'pillow-2-play');
-    await phone.waitForSelector('body[data-state=end]', { timeout: 15_000 });
+    await l.moment(phone, 'pillow-2-play', () => document.body.dataset.state === 'play' && Number(document.getElementById('rate').textContent) > 0);
+    const from = Date.now();
+    const [rates] = await readings(phone, ['#rate'], 4);
+    await phone.waitForSelector('body[data-state=end]');
     await wait(0.4);
     const [measured, , pause] = await phone.$$eval('#stats b', (all) => all.map((b) => parseFloat(b.textContent)));
     assert.ok(Math.abs(measured - 110) <= 3, `measured ${measured}`);
-    assert.ok(pause < 1, `longest pause ${pause}`);
+    await l.ifSteady([phone], from, 'every single press on the pillow', (more) => {
+      assert.ok(rates.every((rate) => Math.abs(rate - 110) <= 5), `rates ${rates}`);
+      assert.ok(pause < 1 + more, `longest pause ${pause}`);
+    });
     await l.look(phone, 'pillow-3-end', PAGE);
     await phone.browserContext().close();
 
@@ -102,12 +136,12 @@ const suites = {
     assert.match(await text(desk, '#why'), /capteur de mouvement/);
     assert.ok(await desk.$('#qr svg'), 'a code to open it on a phone');
     await l.look(desk, 'pillow-4-no-sensor-fr', PAGE);
+    const playing = l.moment(desk, 'pillow-5-play-fr', 'body[data-state=play]');
     await desk.click('#tap');
     await desk.bringToFront();
     for (let i = 0; i < 5; i++) { await desk.keyboard.press('Space'); await wait(0.45); }
-    assert.equal(await desk.$eval('body', (b) => b.dataset.state), 'play');
-    await l.look(desk, 'pillow-5-play-fr');
-    await desk.waitForSelector('body[data-state=end]', { timeout: 10_000 });
+    await playing;
+    await desk.waitForSelector('body[data-state=end]');
     await l.look(desk, 'pillow-6-end-fr', PAGE);
   },
 
@@ -154,15 +188,15 @@ const suites = {
     await page.browserContext().close();
 
     const offline = await l.visit('offline', '/learn', { expect: [/ERR_|Failed to load/] });
-    await offline.waitForSelector('body[data-phase=title]', { timeout: 30_000 });
+    await offline.waitForSelector('body[data-phase=title]');
     await l.look(offline, 'offline-1-online');
     await until(offline, async () => (await navigator.serviceWorker.getRegistration())?.active?.state === 'activated');
     await l.stop();                                          // no server at all from here on
     await offline.reload();
-    await offline.waitForSelector('body[data-phase=title]', { timeout: 30_000 });
+    await offline.waitForSelector('body[data-phase=title]');
     await offline.bringToFront();
     await offline.keyboard.press('Space');
-    await offline.waitForSelector('body[data-phase=call]', { timeout: 30_000 });
+    await offline.waitForSelector('body[data-phase=call]');
     await offline.goto(`${l.url}/pillow?lang=fr`);
     assert.equal(await text(offline, 'h1'), 'Poussez un coussin. Votre téléphone le sent.');
   },

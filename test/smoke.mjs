@@ -25,6 +25,7 @@ const launch = () => puppeteer.launch({
 
 async function open(browser, options, size = SIZES.desktop) {
   const page = await browser.newPage();
+  page.setDefaultTimeout(90_000);                            // a computer without a graphics card needs time
   const problems = [];
   page.on('pageerror', (e) => problems.push(`error: ${e.message}`));
   page.on('console', (m) => { if (['error', 'warn'].includes(m.type())) problems.push(`${m.type()}: ${m.text()}`); });
@@ -34,7 +35,7 @@ async function open(browser, options, size = SIZES.desktop) {
   return { page, problems };
 }
 
-const ready = (page) => page.waitForFunction('window.bth', { timeout: 40000 });
+const ready = (page) => page.waitForFunction('window.bth');
 
 // Steps frames until `until` (code run in the page) is true. Draws only at the end.
 const advance = (page, until, limit = 200) => page.evaluate((code, max) => {
@@ -141,7 +142,8 @@ const checks = {
     await advance(page, "bth.phase === 'call' && (window.a ??= bth.clock) < bth.clock - 2");
     await page.evaluate(() => bth.push());
     await advance(page, "bth.phase === 'ask'");               // one press only: moves on by itself
-    await page.evaluate(() => bth.answer(0));
+    await page.evaluate(() => { bth.answer(0); bth.answer(2); });         // the first answer counts
+    assert.deepEqual(await page.$$eval('#ask .opts button', (all) => all.map((b) => b.getAttribute('aria-pressed'))), ['true', 'false', 'false'], 'the picked answer lights up');
     await advance(page, "bth.phase === 'end' && (window.f ??= bth.clock) < bth.clock - 2");
     assert.match(await page.$eval('#endTitle', (n) => n.textContent), /kept stopping/);
     assert.equal(await page.$eval('#statRate', (n) => n.textContent), '0');
@@ -155,18 +157,21 @@ const checks = {
 
   'real time: SPACE starts it, the language switch works': async (browser) => {
     const { page, problems } = await open(browser, 'lang=en');
-    await page.waitForSelector('body[data-phase=title]', { timeout: 40000 });
+    await page.waitForSelector('body[data-phase=title]');
     await page.bringToFront();
     await page.click('[data-lang=fr]');
     assert.equal(await page.$eval('h1', (n) => n.textContent), 'Soyez le cœur');
     await page.keyboard.press('Space');
-    await page.waitForSelector('body[data-phase=call]', { timeout: 20000 });
-    await new Promise((r) => setTimeout(r, 1600));
-    for (let i = 0; i < 6; i++) {
+    await page.waitForSelector('body[data-phase=call]');
+    // Somebody who presses on and on takes over. How soon depends on how fast this computer draws.
+    const taken = page.waitForSelector('body[data-phase=rhythm]').then(() => true, () => false);
+    let there = false;
+    taken.then(() => { there = true; });
+    while (!there) {
       await page.keyboard.press('Space');
       await new Promise((r) => setTimeout(r, 540));
     }
-    assert.equal(await page.$eval('body', (n) => n.dataset.phase), 'rhythm');
+    assert.ok(await taken, 'pressing SPACE takes over');
     assert.equal(await page.evaluate(() => typeof window.bth), 'undefined');
     assert.deepEqual(problems, []);
     await page.close();
@@ -175,10 +180,10 @@ const checks = {
 
 checks['real time: a tap starts it on a phone'] = async (browser) => {
   const { page, problems } = await open(browser, 'lang=en', SIZES.phone);
-  await page.waitForSelector('body[data-phase=title]', { timeout: 40000 });
+  await page.waitForSelector('body[data-phase=title]');
   assert.equal(await page.$eval('#start', (n) => n.textContent), 'Tap to begin');
   await page.touchscreen.tap(195, 260);                      // anywhere on the body, not only the button
-  await page.waitForSelector('body[data-phase=stop]', { timeout: 5000 });
+  await page.waitForSelector('body[data-phase=stop]');
   assert.deepEqual(problems, []);
   await page.close();
 };

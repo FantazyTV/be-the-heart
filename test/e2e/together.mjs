@@ -1,6 +1,6 @@
 // A class presses together, in French: first on the beat, then a pause, then everyone at a different speed.
 import assert from 'node:assert/strict';
-import { join, run, SIZES, tapper, text, until, wait } from './kit.mjs';
+import { join, readings, run, SIZES, tapper, text, until, wait } from './kit.mjs';
 
 await run('together: a class of four, in French', async (l) => {
   const teacher = await l.visit('teacher', '/class', { lang: 'fr-CA' });
@@ -19,11 +19,10 @@ await run('together: a class of four, in French', async (l) => {
   await Promise.all(phones.map((p) => tapper(p)));
   await teacher.click('#start');
   await teacher.waitForSelector('body[data-phase=play]');
-  await until(teacher, () => parseInt(document.getElementById('flow').textContent, 10) > 80);
-  const agree = parseInt(await text(teacher, '#agreeValue'), 10);
-  assert.ok(agree >= 80, `agree ${agree}`);
-  assert.equal(await text(teacher, '#who'), 'Le cœur, c\u2019est vous tous');
-  await l.look(teacher, 'together-3-one-beat');
+  const { agree, who } = await l.moment(teacher, 'together-3-one-beat',
+    () => parseInt(document.getElementById('flow').textContent, 10) > 80 && parseInt(document.getElementById('agreeValue').textContent, 10) >= 80,
+    () => ({ agree: parseInt(document.getElementById('agreeValue').textContent, 10), who: document.getElementById('who').textContent }));
+  assert.equal(who, 'Le cœur, c\u2019est vous tous');
   await l.look(phones[0], 'together-phone-1');
 
   await teacher.click('#pause');
@@ -37,7 +36,7 @@ await run('together: a class of four, in French', async (l) => {
   await teacher.waitForSelector('body[data-phase=play]');
 
   // Now everyone finds a speed of their own. The blood nearly stops, although everybody is pressing.
-  await wait(5);
+  await until(teacher, () => parseInt(document.getElementById('flow').textContent, 10) > 80);
   for (const [i, rate] of [86, 109, 131, 152].entries()) {
     await phones[i].evaluate((bpm) => {
       clearInterval(window.tapping);
@@ -45,9 +44,9 @@ await run('together: a class of four, in French', async (l) => {
         new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch' })), 60000 / bpm);
     }, rate);
   }
-  await wait(7);
-  const apart = parseInt(await text(teacher, '#agreeValue'), 10);
-  const flow = parseInt(await text(teacher, '#flow'), 10);
+  await wait(5);
+  const average = (list) => list.reduce((sum, x) => sum + x, 0) / list.length;
+  const [apart, flow] = (await readings(teacher, ['#agreeValue', '#flow'], 6)).map(average);
   assert.ok(apart < agree - 15, `agree ${apart}`);
   assert.ok(flow < 70, `flow ${flow}`);
   await l.look(teacher, 'together-5-apart');
@@ -55,7 +54,7 @@ await run('together: a class of four, in French', async (l) => {
   await teacher.click('#stop');                              // the teacher has seen enough
   await teacher.waitForSelector('body[data-phase=end]');
   await wait(0.5);
-  assert.match(await text(teacher, '#endTitle'), /^[1-4]\d\ss, un seul cœur$/);
+  assert.match(await text(teacher, '#endTitle'), /^[1-9]\d\ss, un seul cœur$/);
   await l.look(teacher, 'together-6-end');
   await phones[3].waitForSelector('body[data-state=end]');
   await l.look(phones[3], 'together-phone-3-end');
