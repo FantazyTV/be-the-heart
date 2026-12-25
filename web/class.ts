@@ -149,6 +149,7 @@ const address = () => (MANUAL && query.get('at')) || location.host;
 function showInvite() {
   const phonePage = address() + roomPath(null);
   setText($('address'), phonePage);
+  $('address').style.setProperty('--fit', String(Math.max(0.6, Math.min(1, 28 / phonePage.length))));      // a long address stays as wide as the code below it, so the QR code does not slide over the body
   setText($('code'), host.code);
   $('smallCode').replaceChildren(make('b', { textContent: host.code }), make('span', { textContent: phonePage }));
   const phone = MANUAL && address().includes('/') ? `/j#${host.code}` : roomPath(host.code);      // filmed with the address of a site in a folder: no server there

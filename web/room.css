@@ -70,7 +70,7 @@ label:has(input:focus-visible) { outline: 2px solid var(--amber); outline-offset
 #lobby { justify-content: space-between; gap: 22px; padding-top: 84px; }
 .invite { display: flex; gap: clamp(28px, 4vw, 80px); align-items: center; }
 .invite p { font-size: clamp(19px, 1.7vw, 30px); color: var(--soft); }
-#address { font-weight: 600; font-size: clamp(30px, 3.5vw, 66px); letter-spacing: -.03em; color: var(--bone); margin-bottom: 10px; line-height: 1.15; overflow-wrap: anywhere; }
+#address { font-weight: 600; font-size: calc(var(--fit, 1) * clamp(30px, 3.5vw, 66px)); letter-spacing: -.03em; color: var(--bone); margin-bottom: 10px; line-height: 1.15; overflow-wrap: anywhere; }
 .invite #code { font-weight: 700; font-size: clamp(76px, 10.6vw, 204px); letter-spacing: .035em; line-height: .96; margin-top: 14px; color: var(--amber); }
 .scan p { margin-bottom: 12px; }
 #qr { width: clamp(170px, 17vw, 330px); aspect-ratio: 1; background: #fff; border-radius: 10px; padding: 4px; }
@@ -168,7 +168,7 @@ label:has(input:focus-visible) { outline: 2px solid var(--amber); outline-offset
 @media (max-height: 860px) {
   #lobby { gap: 14px; padding-top: 70px; padding-bottom: 26px; }
   .invite #code { font-size: clamp(64px, 15.5vh, 204px); }
-  #address { font-size: clamp(26px, 5vh, 66px); margin-bottom: 4px; }
+  #address { font-size: calc(var(--fit, 1) * clamp(26px, 5vh, 66px)); margin-bottom: 4px; }
   #qr { width: clamp(150px, 25vh, 330px); }
   #localhost { padding: 8px 14px; font-size: 16px; }
 }
