@@ -2,7 +2,7 @@ A clearer class screen, a bigger graph, and an easier start with Docker.
 
 - **The class screen:** a long web address no longer pushes the QR code over the body.
 - **The graph at the end** is bigger, and the line for "if nobody had pressed" is now red, so you see at once what your minute was worth.
-- **The heart and brain** fade out together with the body.
+- **The heart and brain** fade out together with the body, down to the smallest vessels.
 - **Docker** starts with one command.
 
 ## What it is
