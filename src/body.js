@@ -53,7 +53,7 @@ export async function createBody(canvas, glb, { manual = false } = {}) {
   const light = { transparent: true, blending: AdditiveBlending, depthWrite: false };
   const solid = { transparent: true };                       // only while the picture fades
   const material = (fragmentShader, { uniforms = {}, define = '', options = {} } = {}) =>
-    new ShaderMaterial({ vertexShader: define + bodyVertex, fragmentShader, uniforms: { ...shared, ...uniforms }, ...options });
+    new ShaderMaterial({ vertexShader: define + bodyVertex, fragmentShader: define + fragmentShader, uniforms: { ...shared, ...uniforms }, ...options });
   const shell = (color, alpha, pow, base, head = 1) =>
     material(shellFragment, {
       uniforms: {
