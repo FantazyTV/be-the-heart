@@ -1,150 +1,103 @@
+<div align="center">
+
 # Be the Heart
 
 **Someone's heart has stopped. You are the only pump they have.**
 
-Be the Heart teaches the rhythm of CPR, and why it must not stop. Each press sends blood through a real 3D body, and you watch it reach the brain. Stop for five seconds, and you see what a short pause does.
+[![Tests](https://github.com/FantazyTV/be-the-heart/actions/workflows/ci.yml/badge.svg)](https://github.com/FantazyTV/be-the-heart/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/FantazyTV/be-the-heart?color=ff963c)](https://github.com/FantazyTV/be-the-heart/releases/latest)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-ff963c)](LICENSE)
+![English and French](https://img.shields.io/badge/languages-English%20%7C%20Français-ff963c)
+![No accounts, no trackers](https://img.shields.io/badge/accounts%20and%20trackers-none-ff963c)
 
-There are three ways to use it, in English and French, with no account:
+[Try it](#try-it) · [How it works](docs/architecture.md) · [The model](docs/model.md) · [For teachers](docs/teachers.md) · [Development](docs/development.md)
 
-- **Alone.** A two-minute lesson with one key. It also works without internet.
-- **With a class.** The teacher opens a room on the big screen and up to 40 phones join with a code. In a *relay*, one phone at a time is the heart and must hand over without a gap. *Together*, everyone presses, and blood only moves if the class finds one beat. At the end, the class sees its round as a line, with every handover timed.
-- **On a pillow.** Lay a phone on a firm pillow and push with both hands. The motion sensor finds each push and measures speed and pauses.
+<img src="docs/images/lesson.webp" width="900" alt="A see-through 3D body lying down. Each press of the SPACE key sends light from the heart along the arteries, and the brain slowly lights up.">
 
-## Run it
+</div>
 
-You need Node 22.18 or newer. Everything runs on your computer, without a Cloudflare account.
+In Canada, a heart stops outside a hospital about [every nine minutes](https://www.heartandstroke.ca/what-we-do/media-centre/news-releases/more-cardiac-arrests-are-occurring-and-few-survive). One person in ten survives. [CPR and a defibrillator can double that chance](https://www.heartandstroke.ca/how-you-can-help/advocate/restart-a-heart).
 
-```sh
-npm install --ignore-scripts
-npm run dev          # builds, then opens on http://localhost:8787
-npm run dev:lan      # the same, but phones on your Wi-Fi can join
-```
+Everyone has heard "push hard, push fast, don't stop". Almost nobody has seen **why**, because the reason is inside the body. Be the Heart shows it. You press, and blood reaches the brain. You stop for five seconds, and you watch the light go out.
 
-With `dev:lan`, open `http://<address of this computer>:8787/class` on the big screen, so that the code and QR point to an address phones can reach. Pillow mode needs HTTPS, because browsers only give motion data to secure pages. On plain Wi-Fi, phones fall back to tapping. Deploy it to use pillows.
+## Three ways to use it
 
-`--ignore-scripts` is safe here: esbuild and Cloudflare's local server come as ready-made packages for your system.
+### With a class: up to 40 phones, one heart
 
-| Page | What it is |
-| --- | --- |
-| `/` | front page |
-| `/learn` | the lesson |
-| `/class` | the big screen for a class |
-| `/j/CODE` | a phone in that class |
-| `/pillow` | pillow mode |
-| `/evidence` | answers people chose to share, before and after the lesson |
+<img src="docs/images/class.webp" width="900" alt="The class screen next to two phones. Amina passes the heart to Noah, who takes over 2.5 seconds late, and the brain on the big screen goes dim.">
 
-**The lesson as one file.** `npm run build` also writes `dist/index.html`. You can email it, put it on a USB stick, or host it anywhere.
+Open a room on the big screen, and everyone joins with a code. In a **relay**, one phone at a time is the heart. Hand over late, and the whole class sees the brain go dim. In **together**, blood only moves if everyone finds the same beat.
 
-| Key in the lesson | What it does |
-| --- | --- |
-| `Space`, click or tap | press the chest |
-| `1` `2` `3` | answer the question |
-| `M` | sound on or off |
-| `R` | start again |
-| `H` | hide all text |
+<img src="docs/images/round.webp" width="900" alt="The end of a round: the blood flow as a line with one deep dip, and a list of handovers. Amina to Noah took 2.6 seconds.">
 
-Add these to the lesson's address: `?lang=fr` for French, `?demo` to watch it play itself, `?study` for the test questions, `?seconds=20` for a shorter last part.
+At the end, the class sees its round as a line. Every dip is a pause, and every handover is timed.
 
-## Test it
+### Alone: two minutes, one key
+
+Someone collapses. You call 911, find the beat, guess what a five-second stop will do, and then see it. The whole lesson is also [one 2.3 MB file](https://github.com/FantazyTV/be-the-heart/releases/latest) that works without internet.
+
+### With your hands: a phone on a pillow
+
+<img src="docs/images/pillow-1.webp" width="260" alt="Pillow mode explains how to place the phone and hands."> <img src="docs/images/pillow-2.webp" width="260" alt="While you push, the phone shows 110 presses a minute."> <img src="docs/images/pillow-3.webp" width="260" alt="At the end, your minute appears as a line.">
+
+Lay a phone on a firm pillow and push with both hands. The motion sensor finds each push and measures your speed and pauses.
+
+## Try it
+
+**With Docker**
 
 ```sh
-npm test             # builds, checks types, then the model, the class rules, the detector, texts and built files
-npm run smoke        # plays the whole lesson in Chrome
-npm run e2e          # a real server with a teacher and phones in Chrome: relay, together, pillow, results, offline
-npm run e2e relay    # only one part
+git clone https://github.com/FantazyTV/be-the-heart.git
+cd be-the-heart
+docker compose up
 ```
 
-The Chrome tests expect Chrome at `/usr/bin/google-chrome-stable`. Set `CHROME=/path/to/chrome` if yours is elsewhere, and `OUT=/some/folder` to choose where screenshots go.
-
-## Put it online
-
-It is made for Cloudflare Workers and is set up for the free plan (check Cloudflare's current limits before a big event). You need your own account:
+**With Node 22.18 or newer**
 
 ```sh
-npm run build
-npx wrangler login
-npx wrangler deploy
+npm ci --ignore-scripts
+npm run dev
 ```
 
-`wrangler.jsonc` holds all settings. There are no secrets or keys to set.
+Then open <http://localhost:8787>. You do not need an account or a key.
 
-## The lesson
+**With nothing at all:** download `be-the-heart.html` from the [latest release](https://github.com/FantazyTV/be-the-heart/releases/latest) and open it.
 
-1. The heart stops.
-2. Call 911. Then press.
-3. Find the beat: 100 to 120 presses a minute.
-4. Guess what happens to the blood if you stop for five seconds.
-5. Stop, and see.
-6. Keep going for one minute, until help arrives.
-7. See your minute as a line, next to the same minute if nobody had pressed.
+To join with real phones, use `docker compose up` or `npm run dev:lan`, and open `http://<address of this computer>:8787/class` on the big screen. Pillow mode needs HTTPS, because browsers only give motion data to secure pages. On plain Wi-Fi, phones fall back to tapping.
 
 ## How it works
 
-![One class, one heart: up to 40 phones join with a code and send their presses to a live room on a Cloudflare Worker, which runs one blood-flow model and shows it on the class screen. Alone, the lesson works offline.](docs/diagrams/class-room.png)
+[![Up to 40 phones join with a code and send their presses to a live room on a Cloudflare Worker, which runs one blood-flow model and shows it on the class screen. Alone, the lesson works offline.](docs/diagrams/class-room.png)](docs/architecture.md)
 
-```
-shared/   used by the browser, the server and the tests
-web/      the website (TypeScript, no framework)
-worker/   the server: a Cloudflare Worker with two Durable Objects
-src/      the lesson, also built as one file
-tools/    building, local server, filming
-test/     unit tests, and test/e2e with real browsers
-```
+- **One small model of blood flow** runs the lesson, the class server and the tests. It is [one short file](shared/heart.ts).
+- **Phones send only the times of their presses.** The server runs the one heart and allows for slow connections, so bad Wi-Fi does not look like bad CPR.
+- **The light follows real vessels.** Every point of the arteries knows its distance from the heart, measured along the vessels.
 
-| File | Job |
-| --- | --- |
-| `shared/heart.ts` | the blood-flow model: no graphics, easy to test |
-| `shared/room.ts` | the rules of a class: turns, handovers, shared beat, results |
-| `shared/detector.ts` | finds pushes in a phone's motion sensor |
-| `shared/protocol.ts` | every message between phones and server, and how it is checked |
-| `worker/index.ts` | routes, limits, who may call |
-| `worker/room.ts` | one class room: connections, clock, saving, closing |
-| `worker/study.ts` | anonymous answers |
-| `web/class.ts`, `web/phone.ts` | the big screen, and a phone |
-| `web/text.ts`, `src/text.js` | every word, in English and French |
-| `src/main.js` | the steps of the lesson |
-| `src/body.js`, `src/shaders.js` | the 3D body, light and camera |
-| `src/sound.js` | all sound, made in the browser with Web Audio |
+Built with TypeScript, Three.js, and Cloudflare Workers with Durable Objects and WebSockets. No framework.
 
-**The class.** Each room is one Durable Object, so everyone in a room talks to the same small program. Phones send only the times of their presses. The server runs the one heart, 20 times a second, and tells every screen what it does. It compares each phone's clock with its own, so a slow network does not look like a bad rhythm. A phone that reloads or loses its connection gets its seat back. If the server restarts, the room comes back paused.
+## What it cannot do
 
-**The light.** Each vertex of the arteries and the brain stores its distance from the heart, measured along the vessels. A press starts a wave of light at the heart, and each point lights up when the wave has travelled that far. So the light really does follow the vessels.
+This is a simplified lesson, **not medical training**. In an emergency, call your local emergency number and follow the operator.
 
-## The model, and its limits
+- Its percentages come from a model that behaves like CPR. They are not medical data.
+- It teaches rhythm and pauses. It cannot teach depth, hand position or breaths.
+- Pillow mode has been tested on made-up signals, not yet on many real phones and pillows.
 
-The model is one short file, `shared/heart.ts`. Each press adds pressure, and pressure drains away between presses. If presses come too fast, the heart has no time to refill, so each one moves less blood. The brain gains or loses blood depending on the flow.
+[Read the numbers and every limit](docs/model.md).
 
-It is tuned to behave like CPR. It does not measure anyone, and its percentages are not medical data. What it gives:
+## Does it teach anything?
 
-| Presses a minute | Flow in the model |
-| --- | --- |
-| 60 | 53% |
-| 100 | 91% |
-| 110 | 96% |
-| 120 | 99% |
-| 160 | 64% |
+We built a way to find out. Add `?study` to the lesson's address, and it asks the same three questions before and after. On the website, people can choose to add their answers to a public page, `/evidence`, which anyone can download. It starts empty, and we do not fill it with examples.
 
-After a five-second stop, flow falls from about 96% to 5%, and it takes nine or ten presses to bring it back to 80%.
-
-What to know before you rely on it:
-
-- **Flow is not pressure.** The game shows *flow*, which needs compressions to continue. In a study on pigs, a five-second pause cut the *pressure* that feeds the heart muscle by about half, and it took about 12 compressions to recover [4].
-- **100% means "as good as CPR gets in this model"**, not a healthy heartbeat. Real CPR moves much less blood than a beating heart.
-- **It cannot feel your hands.** Depth, hand position and letting the chest rise again matter as much as rhythm, and a key cannot teach them. The game says so and links to a real course.
-- **Pillow mode does not measure depth.** A soft pillow and a hard one move differently for the same push. It gives speed and pauses only. We tested the detector on made-up signals, not yet on a range of real phones and pillows.
-- **Together mode is a game rule.** How much blood a shared beat moves is our choice, to reward one rhythm. Real CPR has one person pressing at a time.
-- **It leaves out** rescue breaths, defibrillator steps, and CPR for children.
-
-This is a simplified lesson, not medical training. In an emergency, call your local emergency number and follow the operator.
-
-## Testing with people
-
-Open `?study`. It asks three things before and after the lesson: how many presses a minute, what a five-second stop does, and how sure you are, from 1 to 10, that you would try CPR on a stranger. At the end you get one line of text to copy.
-
-In the single file, nothing is stored or sent. On the website you can also choose to add your answers to `/evidence`, which shows all of them and offers them as a CSV file. It starts empty and stays empty until real people answer.
-
-<!-- TODO: add results of real user tests here: number of people, answers before and after. Only real numbers. -->
 _No results yet._
+
+## Tested
+
+| | |
+| --- | --- |
+| `npm test` | 73 checks of the model, the class rules, the push detector, the texts and the built files |
+| `npm run smoke` | plays the whole lesson in Chrome, in both languages, on a phone and a big screen |
+| `npm run e2e` | a real server with a teacher and phones: late handovers, lost connections, 40 phones, a server restart, offline use |
 
 ## Privacy
 
@@ -152,32 +105,6 @@ _No results yet._
 - **Class rooms** keep first names or nicknames and press times. A room is deleted after two hours without use, and after 12 hours at most. Only the phone itself gets the key to its seat.
 - **Study answers** are sent only if you click to share them. We store the two sets of answers, the language and the day. No name, no address, no time of day.
 - Network addresses are used to limit how often someone can open rooms or send answers. The app does not store them. Cloudflare, like any host, sees them.
-
-## Recording it
-
-`?manual` stops the clock and gives a script full control, so every run gives the same pictures. Add `?clean` to hide all text, and `?demo` to let it play itself.
-
-```js
-bth.frame(1 / 60)    // move everything on by this many seconds, CSS animations included
-bth.render()         // draw the 3D body
-bth.push()           // press, or start the lesson
-bth.answer(2)        // answer the question: 0, 1 or 2
-bth.restart()        // back to the title
-bth.phase            // 'title' 'stop' 'call' 'rhythm' 'ask' 'hold' 'keep' 'end'
-bth.clock            // seconds since the page was ready
-bth.events           // [{ t, type: 'press' | 'phase' | 'answer', value }]
-bth.sim()            // the model: flow, brain, rate()
-```
-
-To film a class of five, with one handover that comes too late:
-
-```sh
-npm run film -- --plan                                       # what happens in which frame
-npm run film -- --out ~/frames                               # the big screen, one PNG file for each frame
-npm run film -- --out ~/frames --screens class,noah --from 14 --to 24
-```
-
-It uses the same rules as the server but a clock made of frames, so it does not depend on the speed of your computer. All options are at the top of `tools/film-class.mjs`.
 
 ## Sources
 

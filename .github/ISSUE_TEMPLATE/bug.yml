@@ -1,0 +1,12 @@
+name: Something is broken
+description: A page, a phone or a class room does not do what it should
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: "What happened, and what did you expect?" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Device and browser, placeholder: "iPhone 15, Safari" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: "How can we make it happen again?" }

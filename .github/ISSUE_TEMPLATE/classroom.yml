@@ -1,0 +1,14 @@
+name: We tried it with a class
+description: Tell us what worked and what confused people
+labels: [classroom]
+body:
+  - type: markdown
+    attributes: { value: "Please do not write students' names." }
+  - type: input
+    attributes: { label: "How many people, and about what age?" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: "What confused them?" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: "What did they say, in their own words?" }

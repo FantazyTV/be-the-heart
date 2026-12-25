@@ -1,0 +1,12 @@
+The first public version.
+
+- **The lesson:** two minutes, one key. Press to keep blood reaching the brain, then see what a five-second stop does.
+- **For a class:** one big screen and up to 40 phones share one heart, in a relay or all together.
+- **On a pillow:** a phone's motion sensor measures the speed and the pauses of real pushes.
+- **English and French**, with no accounts and no trackers.
+
+**To try the lesson right now,** download `be-the-heart.html` below and open it. It works without internet.
+
+To run everything, see [Try it](https://github.com/FantazyTV/be-the-heart#try-it).
+
+This is a simplified lesson, not medical training.

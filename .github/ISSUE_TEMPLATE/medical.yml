@@ -1,0 +1,9 @@
+name: Something is medically wrong or unclear
+description: For anyone with CPR or medical training
+labels: [medical]
+body:
+  - type: textarea
+    attributes: { label: "Which sentence or picture, and what is wrong with it?" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: A source we can cite, placeholder: "https://" }

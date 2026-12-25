@@ -20,7 +20,7 @@ await mkdir(OUT, { recursive: true });
 
 const launch = () => puppeteer.launch({
   executablePath: process.env.CHROME || '/usr/bin/google-chrome-stable',
-  args: ['--use-angle=gl', '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required'],
+  args: [`--use-angle=${process.env.ANGLE || 'gl'}`, '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required'],
 });
 
 async function open(browser, options, size = SIZES.desktop) {

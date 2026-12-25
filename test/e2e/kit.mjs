@@ -12,7 +12,7 @@ export const SIZES = {
   phone: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
 };
 const CHROME = process.env.CHROME || '/usr/bin/google-chrome-stable';
-const FLAGS = ['--use-angle=gl', '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required',
+const FLAGS = [`--use-angle=${process.env.ANGLE || 'gl'}`, '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required',
   // several pages at once must all keep running, also the ones that are not in front
   '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling'];
 

@@ -1,0 +1,19 @@
+# docker compose up           then open http://localhost:8787
+# Phones on the same Wi-Fi:   open http://<address of this computer>:8787/class on the big screen
+services:
+  be-the-heart:
+    build:
+      context: .
+      target: app
+    image: be-the-heart
+    init: true
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8787}:8787"
+    volumes:
+      - answers:/data
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  answers:

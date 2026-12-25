@@ -1,0 +1,101 @@
+name: Tests
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  WRANGLER_SEND_METRICS: "false"
+  ANGLE: swiftshader                   # the test machines have no graphics card
+  OUT: ${{ github.workspace }}/screenshots
+
+jobs:
+  unit:
+    name: Model, rules and types (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        node: ["22.18", "24"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "${{ matrix.node }}", cache: npm }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+
+  browser:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: The lesson in Chrome, run: smoke }
+          - { name: A class with phones in Chrome, run: e2e }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "24", cache: npm }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: mkdir -p "$OUT" && npm run ${{ matrix.run }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "screenshots-${{ matrix.run }}", path: screenshots, retention-days: 7, if-no-files-found: ignore }
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: docker compose up --build --detach --wait --wait-timeout 90
+      - name: Open a page, a room and the results
+        run: |
+          curl --fail --silent http://localhost:8787/ | grep -q "Be the Heart"
+          curl --fail --silent http://localhost:8787/api/evidence
+          docker compose logs
+      - run: docker compose down --volumes
+
+  release:
+    name: Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [unit, browser, docker]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write                  # to create the release
+      packages: write                  # to publish the image
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "24" }
+      - run: npm ci --ignore-scripts --no-audit --no-fund && npm run build
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ github.token }}" }
+      - name: Publish the image
+        env: { IMAGE: ghcr.io/fantazytv/be-the-heart }
+        run: |
+          docker build --tag "$IMAGE:${GITHUB_REF_NAME#v}" --tag "$IMAGE:latest" .
+          docker push --all-tags "$IMAGE"
+      - name: Publish the one-file lesson
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cp dist/index.html be-the-heart.html
+          sha256sum be-the-heart.html > be-the-heart.html.sha256
+          gh release create "$GITHUB_REF_NAME" be-the-heart.html be-the-heart.html.sha256 --title "Be the Heart ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
