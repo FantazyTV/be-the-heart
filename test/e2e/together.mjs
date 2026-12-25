@@ -58,7 +58,8 @@ await run('together: a class of four, in French', async (l) => {
   await l.look(teacher, 'together-6-end');
   await phones[3].waitForSelector('body[data-state=end]');
   await l.look(phones[3], 'together-phone-3-end');
-  await teacher.setViewport(SIZES.phone);                    // a teacher without a big screen
+  await teacher.setViewport(SIZES.phone);                    // a teacher without a big screen. This loads the page again
+  await teacher.waitForSelector('body[data-phase=end]');
   await wait(0.5);
   await l.look(teacher, 'together-7-end-small', { full: true });
 

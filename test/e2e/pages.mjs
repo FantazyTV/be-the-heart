@@ -180,8 +180,10 @@ const suites = {
     assert.match(await text(page, '.people'), /^1 person, since /);
     assert.deepEqual(await page.$$eval('.line b', (all) => all.map((b) => b.textContent)), ['0%', '100%', '0%', '100%']);
     await l.look(page, 'results-3-one', { ...PAGE, full: true });
-    await page.setViewport(SIZES.phone);
+    await page.setViewport(SIZES.phone);                     // this loads the page again
+    await until(page, () => document.querySelector('.people'));
     await page.click('[data-lang=fr]');
+    await until(page, () => document.documentElement.lang.startsWith('fr') && document.querySelector('.people'));
     await l.look(page, 'results-4-one-fr-phone', { ...PAGE, full: true });
     const csv = await (await fetch(`${l.url}/api/evidence.csv`)).text();
     assert.match(csv, /\r\n\d{4}-\d\d-\d\d,en,,does not know,4,110,almost stops,8\r\n$/);
