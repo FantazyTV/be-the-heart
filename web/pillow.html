@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- part:head -->
+<title data-title="pillowTitle"></title>
+<meta name="description" data-content="pillowLead">
+<!-- style:room -->
+</head>
+<body class="hand pillow" data-state="intro">
+<canvas id="organs" aria-hidden="true"></canvas>
+<header id="top"><a class="brand" href="/" data-t="name"></a><button id="mute" aria-pressed="false"></button><!-- part:languages --></header>
+<main>
+  <section id="intro">
+    <h1 data-t="pillowH1"></h1>
+    <p class="lead" data-t="pillowLead"></p>
+    <ol data-list="pillowSteps"></ol>
+    <p class="warn" data-t="pillowNever"></p>
+    <p class="note" data-t="pillowCannot"></p>
+    <p class="note strong" id="why" role="status" hidden></p>
+    <div class="row"><button id="go" class="key amber" data-t="pillowGo"></button><button id="tap" class="key quiet" data-t="pillowTap"></button></div>
+    <div id="toPhone" hidden><p data-t="pillowOnPhone"></p><div id="qr"></div></div>
+  </section>
+  <section id="now">
+    <div class="words" role="status"><h1 id="main"></h1><p id="sub"></p></div>
+    <div id="bottom">
+      <div class="pairs"><div class="read"><b id="rate"></b><span data-t="rateUnit"></span></div><div class="read"><b id="flow"></b><span data-t="flowUnit"></span></div></div>
+      <div class="turn"><i id="turnBar"></i></div>
+    </div>
+  </section>
+  <section id="end">
+    <h1 data-t="pillowTitleEnd"></h1>
+    <div class="stats" id="stats"></div>
+    <figure><canvas id="chart" role="img"></canvas><figcaption data-t="chartOne"></figcaption></figure>
+    <p class="note" data-t="pillowCannot"></p>
+    <div class="row"><button id="again" class="key amber" data-t="pillowAgain"></button><a class="key quiet" href="/learn" data-t="waySoloGo"></a></div>
+  </section>
+</main>
+<!-- script:pillow -->
+</body>
+</html>

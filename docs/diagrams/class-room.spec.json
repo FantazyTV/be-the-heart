@@ -1,0 +1,130 @@
+{
+  "title": "One class, one heart",
+  "subtitle": "Every phone is a pair of hands. The server keeps the only heartbeat.",
+  "direction": "AUTO",
+  "destination": "slide",
+  "zones": [
+    {
+      "id": "phones",
+      "label": "Phones, up to 40",
+      "color": "client"
+    },
+    {
+      "id": "edge",
+      "label": "Cloudflare Worker",
+      "color": "service"
+    },
+    {
+      "id": "screen",
+      "label": "Class screen",
+      "color": "output"
+    },
+    {
+      "id": "alone",
+      "label": "Alone, works offline",
+      "color": "client"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "scan",
+      "label": "Scan and join",
+      "sub": "QR code, no account",
+      "zone": "phones",
+      "icon": "tabler:Qrcode"
+    },
+    {
+      "id": "press",
+      "label": "Press the chest",
+      "sub": "tap, or push a pillow",
+      "zone": "phones",
+      "icon": "tabler:Device mobile"
+    },
+    {
+      "id": "room",
+      "label": "Live room",
+      "sub": "Durable Object, WebSockets",
+      "zone": "edge",
+      "icon": "tabler:Users"
+    },
+    {
+      "id": "heart",
+      "label": "Blood-flow model",
+      "sub": "20 steps a second",
+      "zone": "edge",
+      "highlight": true,
+      "icon": "tabler:Heart"
+    },
+    {
+      "id": "study",
+      "label": "Study answers",
+      "sub": "SQLite, no names",
+      "zone": "edge",
+      "icon": "tabler:Database"
+    },
+    {
+      "id": "body",
+      "label": "3D body",
+      "sub": "Three.js, real anatomy",
+      "zone": "screen",
+      "icon": "gb:Threejs"
+    },
+    {
+      "id": "result",
+      "label": "The class minute",
+      "sub": "each handover, each gap",
+      "zone": "screen",
+      "icon": "tabler:Chart line"
+    },
+    {
+      "id": "lesson",
+      "label": "Two-minute lesson",
+      "sub": "one file, EN and FR",
+      "zone": "alone",
+      "icon": "tabler:Keyboard"
+    }
+  ],
+  "edges": [
+    {
+      "from": "scan",
+      "to": "room",
+      "step": 1,
+      "label": "Phones join with a code"
+    },
+    {
+      "from": "press",
+      "to": "room",
+      "step": 2,
+      "label": "A phone sends only when it pressed"
+    },
+    {
+      "from": "room",
+      "to": "heart",
+      "step": 3,
+      "label": "The server moves the blood"
+    },
+    {
+      "from": "heart",
+      "to": "body",
+      "step": 4,
+      "label": "The brain lights up, or goes dark"
+    },
+    {
+      "from": "heart",
+      "to": "result",
+      "step": 5,
+      "label": "Every pause shows on the line"
+    },
+    {
+      "from": "lesson",
+      "to": "study",
+      "label": "before / after",
+      "style": "dashed"
+    }
+  ],
+  "legend": {
+    "highlight": "simplified on purpose, not medical data",
+    "dashed": "only if you choose to",
+    "solid": "live data"
+  }
+}

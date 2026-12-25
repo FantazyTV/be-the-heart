@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- part:head -->
+<title data-title="homeTitle"></title>
+<meta name="description" data-content="homeDescription">
+<!-- style:site -->
+</head>
+<body class="landing">
+<!-- part:bar -->
+<main id="main">
+
+<section id="hero">
+  <canvas id="stage" role="img" data-label="stageLabel"></canvas>
+  <div class="words">
+    <h1 data-t="name"></h1>
+    <p data-t="heroLine"></p>
+    <div class="row"><a class="key" href="/learn" data-t="heroStart"></a><a class="key quiet" href="/class" data-t="heroClass"></a></div>
+  </div>
+  <div class="live">
+    <p id="hint"></p>
+    <p id="live"></p>
+    <div class="meter" aria-hidden="true"><i id="liveBar"></i></div>
+  </div>
+</section>
+
+<section id="facts" class="band">
+  <h2 data-t="factsTitle"></h2>
+  <div class="two">
+    <div>
+      <p class="big" data-t="factsLead"></p>
+      <p class="big gold" data-t="factsDouble"></p>
+    </div>
+    <div class="ten" id="ten" role="img" data-label="factsFigure"></div>
+  </div>
+  <p class="small wide" data-t="factsWhy"></p>
+  <p class="source" data-html="factsSource"></p>
+</section>
+
+<section id="ways" class="band">
+  <h2 data-t="waysTitle"></h2>
+  <article class="way first">
+    <div>
+      <h3 data-t="wayClassTitle"></h3>
+      <p data-t="wayClass"></p>
+      <a class="key" href="/class" data-t="wayClassGo"></a>
+      <form id="join">
+        <label for="code" data-t="codeLabel"></label>
+        <span><input id="code" name="code" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KMTRW"><button class="key quiet" data-t="codeGo"></button></span>
+        <p id="codeNote" role="status"></p>
+      </form>
+    </div>
+    <div class="screens" aria-hidden="true"><img id="shotClass" class="wall" width="1280" height="720" alt="" loading="lazy"><img id="shotPhone" class="phone" width="390" height="844" alt="" loading="lazy"></div>
+  </article>
+  <div class="pair">
+    <article class="way">
+      <img id="shotLearn" width="1280" height="720" alt="" loading="lazy">
+      <h3 data-t="waySoloTitle"></h3>
+      <p data-t="waySolo"></p>
+      <a class="key" href="/learn" data-t="waySoloGo"></a>
+    </article>
+    <article class="way">
+      <svg id="feel" viewBox="0 0 640 360" aria-hidden="true"></svg>
+      <h3 data-t="wayPillowTitle"></h3>
+      <p data-t="wayPillow"></p>
+      <a class="key" href="/pillow" data-t="wayPillowGo"></a>
+    </article>
+  </div>
+</section>
+
+<section id="pause" class="band bone">
+  <h2 data-t="pauseTitle"></h2>
+  <p class="small" data-t="pauseLead"></p>
+  <svg id="pauseChart" role="img" data-label="pauseChart"></svg>
+  <div class="slide"><label for="stop" data-t="pauseSlider"></label><input id="stop" type="range" min="0" max="10" step="0.5" value="5"><output id="stopFor" for="stop"></output></div>
+  <p class="big" id="pauseSay" role="status"></p>
+</section>
+
+<section id="how" class="band">
+  <h2 data-t="howTitle"></h2>
+  <div class="three">
+    <div><h3 data-t="how1Title"></h3><p data-t="how1"></p></div>
+    <div><h3 data-t="how2Title"></h3><p data-t="how2"></p></div>
+    <div><h3 data-t="how3Title"></h3><p data-t="how3"></p></div>
+  </div>
+</section>
+
+<section id="limits" class="band">
+  <div class="two">
+    <div>
+      <h2 data-t="limitsTitle"></h2>
+      <ul data-list="limits"></ul>
+      <p data-html="limitsCourse"></p>
+    </div>
+    <div class="aside">
+      <h3 data-t="proof"></h3>
+      <p data-t="proofText"></p>
+      <a class="key quiet" href="/evidence" data-t="proofGo"></a>
+      <h3 data-t="offline"></h3>
+      <p data-t="offlineText"></p>
+      <a class="key quiet" href="/be-the-heart" download="be-the-heart.html" data-t="offlineGo"></a>
+    </div>
+  </div>
+</section>
+</main>
+<!-- part:foot -->
+<!-- script:landing -->
+</body>
+</html>

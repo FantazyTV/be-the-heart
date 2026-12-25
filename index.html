@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Be the Heart</title>
+<meta name="description" content="Press one key to keep someone's brain alive. A two-minute lesson in why CPR must not stop.">
+<meta name="theme-color" content="#06080c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2306080c'/%3E%3Cpath d='M16 26C7 19.500 5 15.500 5 12a5.500 5.500 0 0 1 11-1.500A5.500 5.500 0 0 1 27 12c0 3.500-2 7.500-11 14z' fill='%23f0473c'/%3E%3C/svg%3E">
+<!-- build:style -->
+</head>
+<body data-phase="load">
+<!-- Words come from src/text.js: data-t fills in text, data-html fills in text with links or line breaks. -->
+<canvas id="stage" role="img"></canvas>
+<div id="load" class="layer"><p data-t="loading">Preparing the body</p></div>
+<div id="fail" class="layer"><p data-t="noWebgl"></p></div>
+
+<section id="title" class="layer">
+  <h1 data-t="title"></h1>
+  <p id="intro"></p>
+  <button id="start" class="key"></button>
+  <small data-t="startNote"></small>
+</section>
+
+<div id="say" role="status" aria-live="polite"><div id="sayMain"></div><div id="saySmall"></div></div>
+
+<div id="hud">
+  <div id="rateBox">
+    <div class="read"><b id="rate">–</b><span data-t="rateUnit"></span></div>
+    <div class="scale"><i></i><div class="track"><div id="needle"></div></div><em>100</em><em>120</em></div>
+  </div>
+  <div id="clock"><div data-t="clock"></div><b id="time">1:00</b></div>
+  <div id="flowBox">
+    <div class="read"><span data-t="flowUnit"></span><b id="flow"></b></div>
+    <div class="bar"></div><div id="flowBar"></div>
+  </div>
+</div>
+
+<section id="ask" class="layer">
+  <h2 data-t="askMain"></h2>
+  <p data-t="askSmall"></p>
+  <div class="opts">
+    <button><kbd>1</kbd><span></span></button>
+    <button><kbd>2</kbd><span></span></button>
+    <button><kbd>3</kbd><span></span></button>
+  </div>
+</section>
+
+<section id="end" class="layer"><div class="in">
+  <h2 id="endTitle"></h2>
+  <p class="lead" id="endText"></p>
+  <div class="stats">
+    <div><b id="statRate"></b><span data-html="statRate"></span></div>
+    <div><b id="statRhythm"></b><span data-html="statRhythm"></span></div>
+    <div><b id="statPause"></b><span data-html="statPause"></span></div>
+    <div><b id="statGood"></b><span data-html="statGood"></span></div>
+  </div>
+  <figure><canvas id="chart" role="img"></canvas><figcaption data-t="chart"></figcaption></figure>
+  <p class="fact" data-html="fact"></p>
+  <p class="note" data-t="limits"></p>
+  <div class="row"><button id="again" class="key" data-t="again"></button><button id="toSurvey" class="key" data-t="studyNext" hidden></button><span data-html="course"></span></div>
+</div></section>
+
+<section id="survey" class="layer"></section>
+
+<nav id="corner">
+  <span id="languages" role="group"><button data-lang="en" lang="en" aria-label="English">EN</button><button data-lang="fr" lang="fr" aria-label="Français">FR</button></span>
+  <button id="mute" aria-pressed="false"></button>
+</nav>
+<div id="credit" data-html="credit"></div>
+<!-- build:script -->
+</body>
+</html>

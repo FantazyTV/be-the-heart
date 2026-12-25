@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- part:head -->
+<title data-title="phoneTitle"></title>
+<meta name="robots" content="noindex">
+<!-- style:room -->
+</head>
+<body class="hand" data-state="load">
+<canvas id="organs" aria-hidden="true"></canvas>
+<header id="top"><span id="me"></span><!-- part:languages --></header>
+<p id="notice" role="status"></p>
+<main>
+  <form id="codeForm">
+    <label for="code" data-t="phoneCode"></label>
+    <input id="code" name="code" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KMTRW">
+    <p class="note" id="codeNote" role="alert"></p>
+    <button class="key amber" data-t="codeGo"></button>
+  </form>
+  <form id="nameForm">
+    <p id="roomCode"></p>
+    <label for="name" data-t="phoneName"></label>
+    <input id="name" name="name" maxlength="14" autocomplete="off" spellcheck="false" enterkeyhint="go">
+    <p class="note" data-t="phoneNameNote"></p>
+    <button id="joinGo" class="key amber" data-t="phoneJoin"></button>
+  </form>
+  <section id="now">
+    <div class="words" role="status"><h1 id="main"></h1><p id="sub"></p></div>
+    <div id="count" aria-hidden="true"></div>
+    <div id="bottom">
+      <div class="read"><b id="rate"></b><span data-t="rateUnit"></span></div>
+      <div class="turn"><i id="turnBar"></i></div>
+      <dl id="mine"></dl>
+      <fieldset id="input">
+        <legend data-t="inputLabel"></legend>
+        <div><label><input type="radio" name="input" value="tap" checked><span data-t="inputTap"></span></label>
+        <label><input type="radio" name="input" value="pillow"><span data-t="inputPillow"></span></label></div>
+        <p class="note" id="inputNote" role="status"></p>
+      </fieldset>
+      <button id="leave" class="textlink" data-t="phoneLeave"></button>
+      <button id="retry" class="key amber" data-t="phoneRetry"></button>
+    </div>
+  </section>
+</main>
+<!-- script:phone -->
+</body>
+</html>

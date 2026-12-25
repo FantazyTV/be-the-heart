@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "be-the-heart",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+  // The website is built into dist/site. The Worker only runs for what a file cannot answer.
+  "assets": {
+    "directory": "dist/site",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/j", "/j/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROOMS", "class_name": "RoomObject" },
+      { "name": "STUDY", "class_name": "StudyObject" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RoomObject", "StudyObject"] }],
+  "vars": { "ROOM_IDLE_MINUTES": "120" },
+  // Counted for each internet address. A whole class often shares one address, so joining is generous.
+  "ratelimits": [
+    { "name": "NEW_ROOMS", "namespace_id": "1101", "simple": { "limit": 10, "period": 60 } },
+    { "name": "JOINS", "namespace_id": "1102", "simple": { "limit": 200, "period": 60 } },
+    { "name": "ANSWERS", "namespace_id": "1103", "simple": { "limit": 45, "period": 60 } }
+  ],
+  "observability": { "enabled": false }
+}

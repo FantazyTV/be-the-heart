@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- part:head -->
+<title data-title="classTitle"></title>
+<!-- style:room -->
+</head>
+<body class="class" data-phase="setup">
+<canvas id="stage" role="img" data-label="stageLabel"></canvas>
+
+<header id="top">
+  <a class="brand" href="/" data-t="name"></a>
+  <span id="smallCode"></span>
+  <span class="controls">
+    <button id="pause" data-t="pause"></button>
+    <button id="pass" data-t="pass"></button>
+    <button id="stop" data-t="end"></button>
+  </span>
+  <button id="mute" aria-pressed="false"></button>
+  <!-- part:languages -->
+</header>
+<p id="notice" role="status"></p>
+
+<main>
+<section id="setup" class="panel">
+  <h1 data-t="setupTitle"></h1>
+  <p class="lead" data-t="setupLead"></p>
+  <div id="setupForm"><form id="settings">
+    <fieldset class="modes">
+      <legend data-t="modeLabel"></legend>
+      <div class="options">
+      <label><input type="radio" name="mode" value="relay" checked><b data-t="modeRelay"></b><span data-t="modeRelayText"></span></label>
+      <label><input type="radio" name="mode" value="together"><b data-t="modeTogether"></b><span data-t="modeTogetherText"></span></label>
+      </div>
+    </fieldset>
+    <fieldset class="pick" id="turns"><legend data-t="turnLabel"></legend><div class="options"></div></fieldset>
+    <fieldset class="pick" id="lengths"><legend data-t="lengthLabel"></legend><div class="options"></div></fieldset>
+  </form></div>
+  <button id="open" class="key amber" data-t="openRoom"></button>
+</section>
+
+<section id="lobby" class="panel">
+  <div class="invite">
+    <div>
+      <p data-t="joinAt"></p>
+      <p id="address"></p>
+      <p data-t="joinCode"></p>
+      <p id="code"></p>
+    </div>
+    <div class="scan"><p data-t="joinScan"></p><div id="qr"></div></div>
+  </div>
+  <p id="localhost" data-t="localhost" hidden></p>
+  <div class="crowd"><p id="people" role="status"></p><p id="removeHint" data-t="removeHint"></p><div id="seats"></div></div>
+  <div class="go"><div id="lobbyForm"></div><button id="start" class="key amber" data-t="start"></button></div>
+</section>
+
+<section id="play">
+  <div class="say" role="status"><h2 id="who"></h2><p id="sub"></p><div class="turn"><i id="turnBar"></i></div></div>
+  <div id="count" aria-hidden="true"></div>
+  <ol id="crew"></ol>
+  <div id="agree"><b id="agreeValue"></b><span data-t="sameBeat"></span><div class="dots" id="dots"></div></div>
+  <div id="toast" role="status"><span data-t="handover"></span><b id="toastGap"></b><em id="toastSay"></em></div>
+  <div id="hud">
+    <div id="rateBox">
+      <div class="read"><b id="rate"></b><span data-t="rateUnit"></span></div>
+      <div class="scale"><i></i><div class="track"><div id="needle"></div></div><em>100</em><em>120</em></div>
+    </div>
+    <div id="clock"><span data-t="timeLeft"></span><b id="time"></b></div>
+    <div id="flowBox">
+      <div class="read"><span data-t="flowUnit"></span><b id="flow"></b></div>
+      <div class="bar"><i id="flowBar"></i></div>
+    </div>
+  </div>
+</section>
+
+<section id="end">
+  <h2 id="endTitle"></h2>
+  <div class="stats" id="stats"></div>
+  <figure><canvas id="chart" role="img"></canvas><div id="marks"></div><figcaption data-t="classChart"></figcaption></figure>
+  <div class="after">
+    <div id="handovers"><h3 data-t="handovers"></h3><ol id="handoverList"></ol><p class="note" data-t="handoverAim"></p></div>
+    <div class="last"><p id="talk" data-t="talk"></p><div class="row"><button id="again" class="key amber" data-t="again"></button><button id="close" class="key quiet" data-t="newRoom"></button></div></div>
+  </div>
+</section>
+</main>
+<!-- script:class -->
+</body>
+</html>
