@@ -14,7 +14,7 @@ COPY . .
 RUN npm run build
 
 FROM build AS test
-RUN npm run types && node --test test/*.test.mjs
+RUN npm test
 
 # ---- only what the server needs --------------------------------------------------------------------
 FROM node:24-bookworm-slim AS server-packages
@@ -33,7 +33,7 @@ WORKDIR /app
 RUN apt-get update && apt-get install --yes --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/* \
   && mkdir /data && chown node:node /app /data
 COPY --chown=node:node --from=server-packages /app/node_modules node_modules
-COPY --chown=node:node package.json wrangler.jsonc ./
+COPY --chown=node:node package.json tsconfig.json wrangler.jsonc ./
 COPY --chown=node:node shared shared
 COPY --chown=node:node worker worker
 COPY --chown=node:node --from=build /app/dist/site dist/site

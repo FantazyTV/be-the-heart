@@ -49,6 +49,12 @@ Lay a phone on a firm pillow and push with both hands. The motion sensor finds e
 **With Docker**
 
 ```sh
+docker run --rm -p 8787:8787 ghcr.io/fantazytv/be-the-heart
+```
+
+**From the source, with Docker**
+
+```sh
 git clone https://github.com/FantazyTV/be-the-heart.git
 cd be-the-heart
 docker compose up
@@ -65,7 +71,7 @@ Then open <http://localhost:8787>. You do not need an account or a key.
 
 **With nothing at all:** download `be-the-heart.html` from the [latest release](https://github.com/FantazyTV/be-the-heart/releases/latest) and open it.
 
-To join with real phones, use `docker compose up` or `npm run dev:lan`, and open `http://<address of this computer>:8787/class` on the big screen. Pillow mode needs HTTPS, because browsers only give motion data to secure pages. On plain Wi-Fi, phones fall back to tapping.
+To join with real phones, use Docker or `npm run dev:lan`, and open `http://<address of this computer>:8787/class` on the big screen. Pillow mode needs HTTPS, because browsers only give motion data to secure pages. On plain Wi-Fi, phones fall back to tapping.
 
 ## How it works
 
