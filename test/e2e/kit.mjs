@@ -14,7 +14,9 @@ export const SIZES = {
 const CHROME = process.env.CHROME || '/usr/bin/google-chrome-stable';
 const FLAGS = [`--use-angle=${process.env.ANGLE || 'gl'}`, '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required',
   // several pages at once must all keep running, also the ones that are not in front
-  '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling'];
+  '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling',
+  // phones find the big screen by its address. Its hidden form needs mDNS, which test machines often do not have
+  '--disable-features=WebRtcHideLocalIpsWithMdns'];
 
 export const wait = (seconds) => new Promise((r) => setTimeout(r, seconds * 1000));
 
@@ -62,7 +64,8 @@ export async function lab(start = startServer) {
 
   // Saves a picture and checks that every word can be read.
   async function look(page, name, options) {
-    await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: options?.full ?? false });
+    if (process.env.PICTURES !== '0')                        // PICTURES=0: too slow without a graphics card
+      await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: options?.full ?? false });
     for (const problem of await layoutProblems(page, options)) problems.push(`${name} ${problem}`);
   }
 

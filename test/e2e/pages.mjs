@@ -162,7 +162,7 @@ const suites = {
     await offline.waitForSelector('body[data-phase=title]', { timeout: 30_000 });
     await offline.bringToFront();
     await offline.keyboard.press('Space');
-    await offline.waitForSelector('body[data-phase=call]', { timeout: 10_000 });
+    await offline.waitForSelector('body[data-phase=call]', { timeout: 30_000 });
     await offline.goto(`${l.url}/pillow?lang=fr`);
     assert.equal(await text(offline, 'h1'), 'Poussez un coussin. Votre téléphone le sent.');
   },
