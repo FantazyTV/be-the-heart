@@ -233,6 +233,16 @@ const suites = {
     await until(lesson, () => /almost stops/.test(document.getElementById('survey').innerText));
     assert.equal(await lesson.$('#share'), null);
     await l.look(lesson, 'direct-8-study');
+    // The front page with ?study leads to the questions, in the same language. The French results fit below the way home.
+    await lesson.goto(new URL('?study&manual&demo&seconds=8&lang=fr', lesson.url().replace(/learn.*$/, '')).href);
+    await until(lesson, () => window.bth?.phase === 'survey');
+    assert.equal(await text(lesson, '#survey h2'), 'Avant de jouer');
+    await l.look(lesson, 'direct-8-study-fr');
+    await reply();
+    await lesson.evaluate(() => { while (bth.phase !== 'end') bth.frame(1 / 30); for (let i = 0; i < 40; i++) bth.frame(1 / 30); bth.render(); });
+    const [way, title] = await lesson.evaluate(() => ['home', 'endTitle'].map((id) => document.getElementById(id).getBoundingClientRect()).map(({ top, bottom }) => ({ top, bottom })));
+    assert.ok(title.top >= way.bottom + 8, `the title starts ${title.top - way.bottom} px below the way home`);
+    await l.look(lesson, 'direct-8-results-fr');
     await lesson.browserContext().close();
 
     const offline = await l.visit('offline', '/learn', { expect: [/ERR_|Failed to load/] });

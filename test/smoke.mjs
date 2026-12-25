@@ -155,6 +155,39 @@ const checks = {
     await page.close();
   },
 
+  'pressing much too fast is not praised, and pressing during the stop is not called a stop': async (browser) => {
+    for (const lang of ['en', 'fr']) {
+      const { page, problems } = await open(browser, `manual&lang=${lang}&seconds=30`);
+      await ready(page);
+      // Presses at `rate` a minute until `until` is true.
+      const pressing = (rate, until) => page.evaluate((gap, code) => {
+        const test = new Function(`return (${code})`);
+        for (let next = bth.clock, stop = bth.clock + 90; !test(); bth.frame(1 / 60)) {
+          if (bth.clock > stop) throw new Error(`never happened: ${code} (phase ${bth.phase})`);
+          if (bth.clock >= next) { bth.push(); next += gap; }
+        }
+        bth.render();
+      }, 60 / rate, until);
+      await advance(page, 'bth.clock > 1');
+      await page.evaluate(() => bth.push());
+      await advance(page, "bth.phase === 'call' && (window.a ??= bth.clock) < bth.clock - 2");
+      await pressing(110, "bth.phase === 'ask'");
+      await page.evaluate(() => bth.answer(2));
+      await pressing(110, "bth.phase === 'hold' && (window.h ??= bth.clock) < bth.clock - 6");
+      assert.match(await page.$eval('#sayMain', (n) => n.textContent), lang === 'fr' ? /le sang a circulé/ : /blood kept moving/);
+      await page.screenshot({ path: `${OUT}/kept-moving-${lang}.png` });
+      problems.push(...(await layoutProblems(page)).map((p) => `kept moving ${p}`));
+      await pressing(146, "bth.phase === 'end'");
+      await wait(page, 2);
+      assert.match(await page.$eval('#endTitle', (n) => n.textContent), lang === 'fr' ? /trop vite/ : /too fast/);
+      assert.ok(Math.abs(Number(await page.$eval('#statRate', (n) => n.textContent)) - 146) < 5);
+      await page.screenshot({ path: `${OUT}/too-fast-${lang}.png` });
+      problems.push(...(await layoutProblems(page)).map((p) => `too fast ${p}`));
+      assert.deepEqual(problems, []);
+      await page.close();
+    }
+  },
+
   'real time: SPACE starts it, the language switch works': async (browser) => {
     const { page, problems } = await open(browser, 'lang=en');
     await page.waitForSelector('body[data-phase=title]');
@@ -219,7 +252,7 @@ for (const [lang, size] of [['en', 'desktop'], ['fr', 'phone']]) {
     await wait(page, 0.6);
     await look('4-line');
     const line = await page.$eval('#survey output', (n) => n.textContent);
-    assert.match(line, new RegExp(`^Be the Heart test \\(${lang}\\) \\| before: rate unknown, stop: does not know, sure 4/10 \\| after: 110/min, stop: almost stops, sure 8/10 \\| played: 1\\d\\d/min, \\d+% in rhythm, longest pause \\d\\.\\d s$`));
+    assert.match(line, new RegExp(`^Be the Heart test \\(${lang}\\) \\| before: rate unknown, stop: does not know, sure 4/10 \\| after: 110/min, stop: almost stops, sure 8/10 \\| played: \\d+ presses a minute \\(1\\d\\d/min between pauses\\), \\d+% in rhythm, longest pause \\d\\.\\d s, good blood flow \\d+% of the time, guess: almost stops$`));
     assert.deepEqual(problems, []);
     await page.close();
   };

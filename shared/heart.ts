@@ -115,6 +115,8 @@ export class Heart {
     const trace = this.trace.filter(([t]) => t >= from && t <= to);
     return {
       presses: presses.length,
+      // rate: how fast they press while pressing. perMinute: presses given in a minute, pauses included.
+      perMinute: to > from ? (60 * presses.length) / (to - from) : 0,
       rate: rhythm.length ? 60 / (rhythm.reduce((a, b) => a + b, 0) / rhythm.length) : 0,
       inRhythm: rhythm.length ? inTime.length / rhythm.length : 0,
       longest,

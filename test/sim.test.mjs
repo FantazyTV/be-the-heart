@@ -84,6 +84,7 @@ test('the summary counts pauses and rhythm', () => {
   run(heart, 20, 110);
   const result = heart.summary(0);
   assert.ok(Math.abs(result.rate - 110) < 3, `rate ${result.rate}`);
+  assert.ok(Math.abs(result.perMinute - 100) < 3, `with the pause ${result.perMinute}`);     // 73 presses in 44 seconds
   assert.ok(result.longest > 3.9 && result.longest < 4.7, `longest ${result.longest}`);
   assert.ok(result.inRhythm > 0.95);
   assert.ok(result.good > 0.4 && result.good < 0.95, `good ${result.good}`);
@@ -95,6 +96,7 @@ test('a minute with no presses gives an empty result, not an error', () => {
   const result = heart.summary(0);
   assert.equal(result.presses, 0);
   assert.equal(result.rate, 0);
+  assert.equal(result.perMinute, 0);
   assert.equal(result.good, 0);
   assert.ok(Math.abs(result.longest - 60) < 0.1);
 });

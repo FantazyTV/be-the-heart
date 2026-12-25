@@ -118,7 +118,7 @@ function showResults() {
   const all = Object.assign(new Heart(), heart, { presses: times }).summary(0);         // with the exact times
   const stat = (value: string, label: string) => make('div', {}, make('b', { textContent: value }), make('span', { textContent: label }));
   $('stats').replaceChildren(
-    stat(all.rate ? String(Math.round(all.rate)) : '\u2013', t.statRate), stat(percent(all.inRhythm), t.pillowInBeat),
+    stat(all.presses ? String(Math.round(all.perMinute)) : '\u2013', t.statRate), stat(percent(all.inRhythm), t.pillowInBeat),
     stat(seconds(all.longest), t.statLongest), stat(percent(all.good), t.statGood),
   );
   drawChart($('chart'), all.trace, withoutHelp(begin, heart.t), { you: t.you, nobody: t.nobody });

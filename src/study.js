@@ -58,13 +58,15 @@ export function askSurvey(root, t, { after = false } = {}, done) {
 }
 
 // One line, always in English, so results in both languages can be compared.
-export function studyLine(lang, before, after, played) {
+// langs: the language of the first questions and of the last ones.
+export function studyLine(langs, before, after, played) {
   const part = (a) => `${a.rate ? `${a.rate}/min` : 'rate unknown'}, stop: ${STOP_CODES[a.stop]}, sure ${a.sure}/10`;
   return [
-    `Be the Heart test (${lang})`,
+    `Be the Heart test (${[...new Set(langs)].join(' then ')})`,
     `before: ${part(before)}`,
     `after: ${part(after)}`,
-    `played: ${Math.round(played.rate)}/min, ${Math.round(played.inRhythm * 100)}% in rhythm, longest pause ${played.longest.toFixed(1)} s`,
+    `played: ${Math.round(played.perMinute)} presses a minute (${Math.round(played.rate)}/min between pauses), ${Math.round(played.inRhythm * 100)}% in rhythm, `
+      + `longest pause ${played.longest.toFixed(1)} s, good blood flow ${Math.round(played.good * 100)}% of the time, guess: ${STOP_CODES[played.guess] ?? 'none'}`,
   ].join(' | ');
 }
 

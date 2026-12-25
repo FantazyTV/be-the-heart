@@ -121,7 +121,7 @@ const suites = {
     await phone.waitForSelector('body[data-state=end]');
     await wait(0.4);
     const [measured, , pause] = await phone.$$eval('#stats b', (all) => all.map((b) => parseFloat(b.textContent)));
-    assert.ok(Math.abs(measured - 110) <= 3, `measured ${measured}`);
+    assert.ok(Math.abs(measured - 110) <= 8.5, `measured ${measured}`);      // presses counted in 8 seconds: one more or less is 7.5 a minute
     await l.ifSteady([phone], from, 'every single press on the pillow', (more) => {
       assert.ok(rates.every((rate) => Math.abs(rate - 110) <= 5), `rates ${rates}`);
       assert.ok(pause < 1 + more, `longest pause ${pause}`);

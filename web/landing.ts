@@ -9,8 +9,11 @@ import learnShot from './shots/learn.webp';
 import phoneShot from './shots/phone.webp';
 import darkFile from './stills/dark.webp';
 import litFile from './stills/lit.webp';
-import { $, CALM, TOUCH, lang, language, make, offlineReady, percent, roomPath, seconds, setText, t } from './lib.ts';
+import { $, CALM, TOUCH, lang, language, make, offlineReady, percent, query, roomPath, seconds, setText, t } from './lib.ts';
 import type { Body } from './stage.ts';
+
+// The questions for testing with people are asked in the lesson, so ?study on this page goes there.
+if (query.has('study')) location.replace(`${BASE}/learn${location.search}`);
 
 const PRESSING = 11;                                         // seconds the page presses by itself
 const RESTING = 5;                                           // then the stop

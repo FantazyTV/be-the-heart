@@ -263,6 +263,7 @@ function play(dt) {
 }
 
 function sayHoldResult() {
+  if (hold.slipped && hold.to > 0.2) return say(t.keptMoving, t.keptMovingSmall);         // it did not stop: do not say it did
   const small = hold.slipped ? t.slipped : t.fell(Math.round(hold.from * 100), Math.round(hold.to * 100));
   say(guess === 2 ? t.guessedRight : t.almostStops, small);
 }
@@ -275,11 +276,17 @@ function finish() {
   showResults();
 }
 
+// Blood can keep moving at the wrong speed. That is not the same as doing it well, so say so.
+function ending({ good, inRhythm, rate }) {
+  if (good < 0.7) return [t.endBad, t.endBadSmall];
+  if (inRhythm < 0.5 && rate > GOOD_RATE.max) return [t.endFast, t.endFastSmall];
+  if (inRhythm < 0.5 && rate < GOOD_RATE.min) return [t.endSlow, t.endSlowSmall];
+  return [t.endGood, t.endGoodSmall];
+}
+
 function showResults() {
-  const good = results.good >= 0.7;
-  $('endTitle').textContent = good ? t.endGood : t.endBad;
-  $('endText').textContent = good ? t.endGoodSmall : t.endBadSmall;
-  $('statRate').textContent = Math.round(results.rate) || 0;
+  [$('endTitle').textContent, $('endText').textContent] = ending(results);
+  $('statRate').textContent = Math.round(results.perMinute);
   $('statRhythm').textContent = percent(results.inRhythm);
   $('statPause').textContent = seconds(results.longest);
   $('statGood').textContent = percent(results.good);
@@ -390,10 +397,10 @@ const tell = (name, detail) => document.dispatchEvent(new CustomEvent(name, { de
 function showSurvey() {
   const root = $('survey');
   if (survey.stage === 'before') {
-    askSurvey(root, t, {}, (reply) => { survey = { stage: 'play', before: reply }; toTitle(); });
+    askSurvey(root, t, {}, (reply) => { survey = { stage: 'play', before: reply, lang }; toTitle(); });
   } else if (survey.stage === 'after') {
     askSurvey(root, t, { after: true }, (reply) => {
-      survey = { ...survey, stage: 'done', reply, line: studyLine(lang, survey.before, reply, survey.played) };
+      survey = { ...survey, stage: 'done', reply, line: studyLine([survey.lang, lang], survey.before, reply, survey.played) };
       showSurvey();
     });
   } else {
@@ -405,7 +412,7 @@ function showSurvey() {
 }
 
 function toSurvey() {
-  survey = { ...survey, stage: 'after', played: results };
+  survey = { ...survey, stage: 'after', played: { ...results, guess } };
   go('survey');
   showSurvey();
 }
